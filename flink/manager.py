@@ -8,12 +8,6 @@ class manager:
         self.registro = registro
 
 
-    def _generar_id(self):
-        if not self.almacen.ids:
-            return 1
-        return max(self.almacen.ids) + 1
-
-
     def _generar_nombres(self, enlace):
         return enlace
 
@@ -59,5 +53,8 @@ class manager:
             self.almacen.diccionario["bookmarks"],
             tablefmt="grid"
         )
+
+        if not tabla:
+            return "ho hay marcadores."
 
         return tabla
