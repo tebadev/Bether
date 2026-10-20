@@ -55,6 +55,7 @@ class Almacen:
             sesion.commit()
 
             self.registro.registrar(f"Marcador '{name}' guardado correctamente.")
+            return workspace
 
 
     def consultar(
@@ -105,7 +106,6 @@ class Almacen:
                 }
                 for b in resultados
             ]
-
 
     def eliminar(self, id_marcador):
         with self.Session() as sesion:

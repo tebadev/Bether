@@ -12,49 +12,34 @@ class manager:
         return enlace
 
 
-    def agregar_marcador(self, enlace, nombre=None, etiquetas=None):
-        self.almacen._cargar_diccionario()
+    def agregar_marcador(self, url, name=None, tags=None, workspace=None):
 
-        if not validators.url(enlace):
-            return self.registro.registrar(f"Error: '{enlace}' no es una URL.")
+        if not validators.url(url):
+            return self.registro.registrar(f"Error: '{url}' no es una URL.")
 
-        if not nombre:
-            nombre = self._generar_nombres(enlace)
+        if not name:
+            name = self._generar_nombres(url)
 
-        self.almacen.diccionario["bookmarks"].append(
-            {
-                "id": self._generar_id(),
-                "nombre": nombre,
-                "enlace": enlace,
-                "etiquetas": etiquetas,
-                "fecha": datetime.now().strftime("%Y-%m-%dT%H:%M")
-            }
+        workspace = self.almacen.guardar(url=url, name=name, tags=tags, workspace=workspace)
+
+        return self.registro.registrar(
+            f"Se ha agregado el marcador '{name}' ({url}) en el workspace '{workspace}'."
         )
-
-        self.almacen._guardar_diccionario()
-        return self.registro.registrar(f"Se ha agregado '{self.almacen.diccionario['bookmarks'][-1]}' a la lista.")
 
 
     def eliminar_marcador(self, id):
-        self.almacen._cargar_diccionario()
+        estado = self.almacen.eliminar(id_marcador=id)
 
-        if id in self.almacen.ids:
-            marcador_borrado = self.almacen.diccionario["bookmarks"].pop(self.ids.index(id))
-            self.almacenn._guardar_diccionario()
-            return self.registro.registrar(f"Se ha borrado el elemento '{marcador_borrado}'")
-
-        return self.registro.registrar(f"Advertencia: No se pudo borrar el iD '{id}' por que no existe.")
-
+        if not estado:
+            return "No existe"
 
     def mostrar_marcadores(self):
-        self.almacen._cargar_diccionario()
+        datos = self.almacen.consultar()
 
-        tabla = tabulate(
-            self.almacen.diccionario["bookmarks"],
-            tablefmt="grid"
-        )
 
-        if not tabla:
-            return "ho hay marcadores."
+        if not datos:
+            return "No hay marcadores."
+
+        tabla = tabulate(datos, headers="keys", tablefmt="grid")
 
         return tabla
