@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from sqlalchemy import Column, ForeignKey, DateTime, Integer, String, create_engine, func
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 
@@ -37,11 +35,12 @@ class Almacen:
         Base.metadata.create_all(self.engine)
         self.Session = sessionmaker(bind=self.engine)
 
-    def guardar(self, name, url, tags="", workspace="All"):
-        if not workspace or not workspace.strip():
-            workspace = "All"
-        else:
-            workspace = workspace.strip()
+    @staticmethod
+    def _limpiar(texto):
+        return (texto or "").strip() or None
+
+    def guardar_bm(self, name, url, tags="", workspace="All"):
+        workspace = self._limpiar(workspace) or "All"
 
         with self.Session() as sesion:
             ws = sesion.query(Workspace).filter_by(name=workspace).first()
@@ -58,40 +57,37 @@ class Almacen:
             return workspace
 
 
-    def consultar(
-        self,
-        workspace=None,
-        nombre=None,
-        enlace=None,
-        etiquetas=None,
-        fecha=None,
-    ):
+    def consultar_bm(self, workspace=None, nombre=None, enlace=None, etiquetas=None, fecha=None):
+        workspace = self._limpiar(workspace)
+        nombre = self._limpiar(nombre)
+        enlace = self._limpiar(enlace)
+        etiquetas = self._limpiar(etiquetas)
+        fecha = self._limpiar(fecha)
+
         with self.Session() as sesion:
             query = sesion.query(Bookmark)
 
             # Filtrar por Workspace
-            if workspace and workspace.strip():
-                workspace = workspace.strip()
+            if workspace:
                 query = query.join(Bookmark.workspace_rel).filter(
                     Workspace.name == workspace
                 )
 
             # Filtrar por Nombre
-            if nombre and nombre.strip():
-                query = query.filter(Bookmark.name.like(f"%{nombre.strip()}%"))
+            if nombre:
+                query = query.filter(Bookmark.name.like(f"%{nombre}%"))
 
             # Filtrar por Enlace
-            if enlace and enlace.strip():
-                query = query.filter(Bookmark.url.like(f"%{enlace.strip()}%"))
+            if enlace:
+                query = query.filter(Bookmark.url.like(f"%{enlace}%"))
 
-            # 4. Filtrar por Etiquetas
-            if etiquetas and etiquetas.strip():
-                tags_limpios = etiquetas.strip()
-                query = query.filter(Bookmark.tags.like(f"%{tags_limpios}%"))
+            # Filtrar por Etiquetas
+            if etiquetas:
+                query = query.filter(Bookmark.tags.like(f"%{etiquetas}%"))
 
-            # 5. Filtrar por Fecha / Hora (Ignora los segundos si buscas por día o hora)
-            if fecha and fecha.strip():
-                query = query.filter(Bookmark.time.like(f"%{fecha.strip()}%"))
+            # Filtrar por Fecha / Hora
+            if fecha:
+                query = query.filter(Bookmark.time.like(f"%{fecha}%"))
 
             resultados = query.all()
 
@@ -107,7 +103,7 @@ class Almacen:
                 for b in resultados
             ]
 
-    def eliminar(self, id_marcador):
+    def eliminar_bm(self, id_marcador):
         with self.Session() as sesion:
             marcador = sesion.query(Bookmark).filter_by(id=id_marcador).first()
             if marcador:
@@ -115,3 +111,6 @@ class Almacen:
                 sesion.commit()
                 return True
             return False
+
+
+    # Workspaces
