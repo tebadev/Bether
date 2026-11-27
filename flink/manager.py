@@ -20,7 +20,7 @@ class manager:
         if not name:
             name = self._generar_nombres(url)
 
-        workspace = self.almacen.guardar(url=url, name=name, tags=tags, workspace=workspace)
+        workspace = self.almacen.guardar_bm(url=url, name=name, tags=tags, workspace=workspace)
 
         return self.registro.registrar(
             f"Se ha agregado el marcador '{name}' ({url}) en el workspace '{workspace}'."
@@ -28,13 +28,13 @@ class manager:
 
 
     def eliminar_marcador(self, id):
-        estado = self.almacen.eliminar(id_marcador=id)
+        estado = self.almacen.eliminar_bm(id_marcador=id)
 
         if not estado:
             return "No existe"
 
     def mostrar_marcadores(self):
-        datos = self.almacen.consultar()
+        datos = self.almacen.consultar_bm()
 
 
         if not datos:

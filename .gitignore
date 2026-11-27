@@ -222,3 +222,8 @@ __marimo__/
 # extra
 flinklog
 .bookmarks.json
+bookmarks.db
+bookmarks.db-journal
+bookmarks.db-wal
+bookmarks.db-shm
+*.db*
