@@ -33,7 +33,7 @@ class manager:
         if not estado:
             return f'No existe "{id}"'
         else: 
-            return f'se ha eliminado "{estado}"'
+            return f'se ha eliminado "{id}"'
 
 
     def mostrar_marcadores(self, workspace=None, nombre=None, enlace=None, etiquetas=None, fecha=None):
@@ -45,3 +45,13 @@ class manager:
         tabla = tabulate(datos, headers="keys", tablefmt="simple")
 
         return tabla
+
+
+    def mostrar_workspaces(self):
+        datos = self.almacen.consultar_ws()
+
+        if not datos:
+            return "No hay workspaces."
+
+        return tabulate(datos, headers="keys", tablefmt="simple")
+

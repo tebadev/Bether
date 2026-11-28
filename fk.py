@@ -24,12 +24,16 @@ def main():
     parser_show.add_argument("-w", "--workspace")
     parser_show.add_argument("-t", "--tags")
     parser_show.add_argument("-n", "--name")
+    parser_show.add_argument("-u", "--url")
+    parser_show.add_argument("-d", "--date")
 
     parser_add = subparsers.add_parser("add", help="Agrega un nuevo enlace")
     parser_add.add_argument("enlace", help="El enlace que deseas guardar")
     parser_add.add_argument("-w", "--workspace", default="All")
     parser_add.add_argument("-t", "--tags", default="", help="Etiquetas separadas por coma")
     parser_add.add_argument("-n", "--name", help="Nombre del marcador")
+
+    subparsers.add_parser("workspaces", help="Muestra los workspaces")
 
     parser_del = subparsers.add_parser(
         "delete", help="Elimina un marcador por id"
@@ -44,12 +48,16 @@ def main():
         print(flink.mostrar_marcadores(
             workspace=args.workspace,
             nombre=args.name,
+            enlace=args.url,
             etiquetas=args.tags,
+            fecha=args.date,
         ))
     elif args.command == "add":
         print(flink.agregar_marcador(url=args.enlace, name=args.name, tags=args.tags, workspace=args.workspace))
     elif args.command == "delete":
         print(flink.eliminar_marcador(args.id))
+    elif args.command == "workspaces":
+        print(flink.mostrar_workspaces())
     else:
         parser.print_help()
 

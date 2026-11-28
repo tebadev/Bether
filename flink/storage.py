@@ -114,3 +114,12 @@ class Almacen:
 
 
     # Workspaces
+    def consultar_ws(self): 
+        with self.Session() as sesion: 
+            workspaces = sesion.query(Workspace).all()
+            return [
+                {"id": w.id, "name": w.name, "bookmarks": len(w.bookmarks)}
+                for w in workspaces
+            ]
+
+    
