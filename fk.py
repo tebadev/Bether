@@ -20,7 +20,10 @@ def main():
         dest="command", help="Acciones disponibles"
     )
 
-    subparsers.add_parser("show", help="Muestra los elementos guardados")
+    parser_show = subparsers.add_parser("show", help="Muestra los elementos guardados")
+    parser_show.add_argument("-w", "--workspace")
+    parser_show.add_argument("-t", "--tags")
+    parser_show.add_argument("-n", "--name")
 
     parser_add = subparsers.add_parser("add", help="Agrega un nuevo enlace")
     parser_add.add_argument("enlace", help="El enlace que deseas guardar")
@@ -38,7 +41,11 @@ def main():
     args = parser.parse_args()
 
     if args.command == "show":
-        print(flink.mostrar_marcadores())
+        print(flink.mostrar_marcadores(
+            workspace=args.workspace,
+            nombre=args.name,
+            etiquetas=args.tags,
+        ))
     elif args.command == "add":
         print(flink.agregar_marcador(url=args.enlace, name=args.name, tags=args.tags, workspace=args.workspace))
     elif args.command == "delete":

@@ -15,7 +15,7 @@ class manager:
     def agregar_marcador(self, url, name=None, tags=None, workspace=None):
 
         if not validators.url(url):
-            return self.registro.registrar(f"Error: '{url}' no es una URL.")
+            return f"Error: '{url}' no es una URL."
 
         if not name:
             name = self._generar_nombres(url)
@@ -31,15 +31,17 @@ class manager:
         estado = self.almacen.eliminar_bm(id_marcador=id)
 
         if not estado:
-            return "No existe"
+            return f'No existe "{id}"'
+        else: 
+            return f'se ha eliminado "{estado}"'
 
-    def mostrar_marcadores(self):
-        datos = self.almacen.consultar_bm()
 
+    def mostrar_marcadores(self, workspace=None, nombre=None, enlace=None, etiquetas=None, fecha=None):
+        datos = self.almacen.consultar_bm(workspace=workspace, nombre=nombre, enlace=enlace, etiquetas=etiquetas, fecha=fecha)
 
         if not datos:
             return "No hay marcadores."
 
-        tabla = tabulate(datos, headers="keys", tablefmt="grid")
+        tabla = tabulate(datos, headers="keys", tablefmt="simple")
 
         return tabla
