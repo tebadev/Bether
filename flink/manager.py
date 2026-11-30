@@ -55,3 +55,13 @@ class manager:
 
         return tabulate(datos, headers="keys", tablefmt="simple")
 
+    def eliminar_workspace(self, id_ws):
+        estado = self.almacen.eliminar_ws(id_ws)
+
+        if estado == "no_existe":
+            return f"No existe el workspace {id_ws}."
+        if estado == "protegido":
+            return "No se puede eliminar el workspace 'All'."
+
+        return self.registro.registrar(f"Workspace {id_ws} eliminado.")
+

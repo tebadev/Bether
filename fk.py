@@ -42,6 +42,11 @@ def main():
         "id", type=int, help="El id del marcador a eliminar"
     )
 
+    parser_delws = subparsers.add_parser(
+        "delete-workspace", help="Elimina un workspace y sus marcadores"
+    )
+    parser_delws.add_argument("id", type=int, help="Id del workspace")
+
     args = parser.parse_args()
 
     if args.command == "show":
@@ -58,6 +63,8 @@ def main():
         print(flink.eliminar_marcador(args.id))
     elif args.command == "workspaces":
         print(flink.mostrar_workspaces())
+    elif args.command == "delete-workspace":
+        print(flink.eliminar_workspace(args.id))
     else:
         parser.print_help()
 

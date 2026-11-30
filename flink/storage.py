@@ -11,7 +11,9 @@ class Workspace(Base):
     name = Column(String, unique=True, nullable=False)
     time = Column(DateTime, default=func.now())
 
-    bookmarks = relationship("Bookmark", back_populates="workspace_rel")
+    bookmarks = relationship(
+        "Bookmark", back_populates="workspace_rel", cascade="all, delete-orphan"
+    )
 
 
 class Bookmark(Base):
@@ -122,4 +124,16 @@ class Almacen:
                 for w in workspaces
             ]
 
-    
+    def eliminar_ws(self, id_ws):
+        with self.Session() as sesion:
+            ws = sesion.query(Workspace).filter_by(id=id_ws).first()
+
+            if not ws:
+                return "no_existe"
+            if ws.name == "All":
+                return "protegido"
+
+            sesion.delete(ws)
+            sesion.commit()
+            return "ok"
+        
