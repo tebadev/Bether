@@ -1,11 +1,14 @@
 import argparse as ap
-
-from flink import logger, manager, storage
-
+from flink import logger, manager, storage, version
+from pathlib import Path
 
 def main():
-    registro = logger.Registro("flinklog")
-    almacen = storage.Almacen("bookmarks.db", registro)
+    directorio = Path.home() / ".bether"
+    directorio.mkdir(parents=True, exist_ok=True)
+
+    registro = logger.Registro(str(directorio / "flinklog"))
+    almacen = storage.Almacen(str(directorio / "bookmarks.db"), registro)
+
     flink = manager.manager(almacen, registro)
 
     parser = ap.ArgumentParser(
@@ -47,6 +50,8 @@ def main():
     )
     parser_delws.add_argument("id", type=int, help="Id del workspace")
 
+    subparsers.add_parser("version", help="Muestra la versión y los créditos")
+
     args = parser.parse_args()
 
     if args.command == "show":
@@ -65,6 +70,8 @@ def main():
         print(flink.mostrar_workspaces())
     elif args.command == "delete-workspace":
         print(flink.eliminar_workspace(args.id))
+    elif args.command == "version":
+        print(version.texto_version())
     else:
         parser.print_help()
 
