@@ -23,3 +23,9 @@ class BookmarkNotFound(BetherError):
     def __init__(self, id_marcador):
         self.id_marcador = id_marcador
         super().__init__(f"Marcador no encontrado: {id_marcador}")
+
+
+class BrowserError(BetherError):
+    def __init__(self, url):
+        self.url = url
+        super().__init__(f"No se pudo abrir el navegador: {url}")

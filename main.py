@@ -42,6 +42,13 @@ def crear_parser():
         "id", type=int, help="El id del marcador a eliminar"
     )
 
+    parser_bm_op = bm_acciones.add_parser(
+        "op", help="Abre un marcador en el navegador"
+    )
+    parser_bm_op.add_argument(
+        "id", type=int, help="El id del marcador a abrir"
+    )
+
     # --- Workspaces ---
     parser_ws = recursos.add_parser("ws", help="Workspaces")
     ws_acciones = parser_ws.add_subparsers(
@@ -80,6 +87,8 @@ def ejecutar(args, servicio):
             ))
         elif accion == "rm":
             print(servicio.eliminar_marcador(args.id))
+        elif accion == "op":
+            print(servicio.abrir_marcador(args.id))
 
     elif args.recurso == "ws":
         accion = args.accion or "ls"

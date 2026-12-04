@@ -1,6 +1,7 @@
 import validators
 from bether import errors
 from urllib.parse import urlparse
+import webbrowser
 
 WORKSPACE_DEFAULT = "All"
 
@@ -54,6 +55,16 @@ class Manager:
         mensaje = f'se ha eliminado "{id_marcador}"'
         self.registro.registrar(mensaje)
         return mensaje
+
+    def abrir_marcador(self, id_marcador):
+        marcador = self.almacen.obtener_bm(id_marcador)
+        if marcador is None:
+            raise errors.BookmarkNotFound(id_marcador)
+
+        if not webbrowser.open(marcador["url"]):
+            raise errors.BrowserError(marcador["url"])
+
+        return f'Abriendo "{marcador["name"]}" ({marcador["url"]})'
 
 
     def listar_marcadores(self, workspace=None, nombre=None, enlace=None, etiquetas=None, fecha=None):

@@ -103,6 +103,13 @@ class Almacen:
                 for b in resultados
             ]
 
+    def obtener_bm(self, id_marcador):
+        with self.Session() as sesion:
+            b = sesion.query(Bookmark).filter_by(id=id_marcador).first()
+            if not b:
+                return None
+            return {"id": b.id, "name": b.name, "url": b.url}
+        
     def eliminar_bm(self, id_marcador):
         with self.Session() as sesion:
             marcador = sesion.query(Bookmark).filter_by(id=id_marcador).first()

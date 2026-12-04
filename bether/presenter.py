@@ -21,4 +21,7 @@ def mensaje_error(error):
     if isinstance(error, errors.BookmarkNotFound):
         return f'No existe el marcador "{error.id_marcador}".'
 
+    if isinstance(error, errors.BrowserError):
+        return f'No se pudo abrir el navegador para "{error.url}".'
+
     return str(error)
