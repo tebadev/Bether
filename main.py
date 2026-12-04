@@ -7,67 +7,90 @@ def crear_parser():
         prog="bt",
         description=version.DESCRIPCION,
         epilog=(
-            "Usa '%(prog)s [comando] --help' para más información sobre un"
-            " comando."
+            "Usa '%(prog)s [recurso] [accion] --help' para más información"
+            " sobre un recurso o una acción."
         ),
     )
-    subparsers = parser.add_subparsers(
-        dest="command", help="Acciones disponibles"
+    recursos = parser.add_subparsers(
+        dest="recurso", help="Recursos disponibles"
     )
 
-    parser_show = subparsers.add_parser("show", help="Muestra los elementos guardados")
-    parser_show.add_argument("-w", "--workspace")
-    parser_show.add_argument("-t", "--tags")
-    parser_show.add_argument("-n", "--name")
-    parser_show.add_argument("-u", "--url")
-    parser_show.add_argument("-d", "--date")
+    # --- Marcadores ---
+    parser_bm = recursos.add_parser("bm", help="Marcadores")
+    parser_bm.add_argument("-w", "--workspace")
+    parser_bm.add_argument("-t", "--tags")
+    parser_bm.add_argument("-n", "--name")
+    parser_bm.add_argument("-u", "--url")
+    parser_bm.add_argument("-d", "--date")
 
-    parser_add = subparsers.add_parser("add", help="Agrega un nuevo enlace")
-    parser_add.add_argument("enlace", help="El enlace que deseas guardar")
-    parser_add.add_argument("-w", "--workspace")
-    parser_add.add_argument("-t", "--tags", default="", help="Etiquetas separadas por coma")
-    parser_add.add_argument("-n", "--name", help="Nombre del marcador")
-
-    subparsers.add_parser("workspaces", help="Muestra los workspaces")
-
-    parser_del = subparsers.add_parser(
-        "delete", help="Elimina un marcador por id"
+    bm_acciones = parser_bm.add_subparsers(
+        dest="accion", help="Acciones de marcadores"
     )
-    parser_del.add_argument(
+
+    parser_bm_ad = bm_acciones.add_parser("ad", help="Agrega un nuevo enlace")
+    parser_bm_ad.add_argument("enlace", help="El enlace que deseas guardar")
+    parser_bm_ad.add_argument("-w", "--workspace")
+    parser_bm_ad.add_argument(
+        "-t", "--tags", default="", help="Etiquetas separadas por coma"
+    )
+    parser_bm_ad.add_argument("-n", "--name", help="Nombre del marcador")
+
+    parser_bm_rm = bm_acciones.add_parser(
+        "rm", help="Elimina un marcador por id"
+    )
+    parser_bm_rm.add_argument(
         "id", type=int, help="El id del marcador a eliminar"
     )
 
-    parser_delws = subparsers.add_parser(
-        "delete-workspace", help="Elimina un workspace y sus marcadores"
+    # --- Workspaces ---
+    parser_ws = recursos.add_parser("ws", help="Workspaces")
+    ws_acciones = parser_ws.add_subparsers(
+        dest="accion", help="Acciones de workspaces"
     )
-    parser_delws.add_argument("id", type=int, help="Id del workspace")
 
-    subparsers.add_parser("version", help="Muestra la versión y los créditos")
+    parser_ws_rm = ws_acciones.add_parser(
+        "rm", help="Elimina un workspace y sus marcadores"
+    )
+    parser_ws_rm.add_argument("id", type=int, help="Id del workspace")
+
+    # --- Versión ---
+    recursos.add_parser("v", help="Muestra la versión y los créditos")
 
     return parser
 
 
 def ejecutar(args, servicio):
-    if args.command == "show":
-        datos = servicio.listar_marcadores(
-            workspace=args.workspace,
-            nombre=args.name,
-            enlace=args.url,
-            etiquetas=args.tags,
-            fecha=args.date,
-        )
-        print(presenter.tabla(datos, "No hay marcadores."))
-    elif args.command == "add":
-        print(servicio.agregar_marcador(
-            url=args.enlace, name=args.name, tags=args.tags, workspace=args.workspace
-        ))
-    elif args.command == "delete":
-        print(servicio.eliminar_marcador(args.id))
-    elif args.command == "workspaces":
-        print(presenter.tabla(servicio.listar_workspaces(), "No hay workspaces."))
-    elif args.command == "delete-workspace":
-        print(servicio.eliminar_workspace(args.id))
-    elif args.command == "version":
+    if args.recurso == "bm":
+        accion = args.accion or "ls"
+        if accion == "ls":
+            datos = servicio.listar_marcadores(
+                workspace=args.workspace,
+                nombre=args.name,
+                enlace=args.url,
+                etiquetas=args.tags,
+                fecha=args.date,
+            )
+            print(presenter.tabla(datos, "No hay marcadores."))
+        elif accion == "ad":
+            print(servicio.agregar_marcador(
+                url=args.enlace,
+                name=args.name,
+                tags=args.tags,
+                workspace=args.workspace,
+            ))
+        elif accion == "rm":
+            print(servicio.eliminar_marcador(args.id))
+
+    elif args.recurso == "ws":
+        accion = args.accion or "ls"
+        if accion == "ls":
+            print(presenter.tabla(
+                servicio.listar_workspaces(), "No hay workspaces."
+            ))
+        elif accion == "rm":
+            print(servicio.eliminar_workspace(args.id))
+
+    elif args.recurso == "v":
         print(version.texto_version())
 
 
@@ -81,7 +104,7 @@ def main():
     parser = crear_parser()
     args = parser.parse_args()
 
-    if not args.command:
+    if not args.recurso:
         parser.print_help()
         return
 
