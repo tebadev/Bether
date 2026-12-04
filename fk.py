@@ -24,7 +24,7 @@ def crear_parser():
 
     parser_add = subparsers.add_parser("add", help="Agrega un nuevo enlace")
     parser_add.add_argument("enlace", help="El enlace que deseas guardar")
-    parser_add.add_argument("-w", "--workspace", default="All")
+    parser_add.add_argument("-w", "--workspace")
     parser_add.add_argument("-t", "--tags", default="", help="Etiquetas separadas por coma")
     parser_add.add_argument("-n", "--name", help="Nombre del marcador")
 
