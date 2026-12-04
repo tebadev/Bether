@@ -16,7 +16,7 @@ class Manager:
 
     def agregar_marcador(self, url, name=None, tags=None, workspace=None):
         if not validators.url(url):
-            return f"Error: '{url}' no es una URL."
+            raise errors.InvalidURL(url)
 
         if not name:
             name = self._generar_nombres(url)
@@ -36,12 +36,12 @@ class Manager:
 
 
     def eliminar_marcador(self, id_marcador):
-        estado = self.almacen.eliminar_bm(id_marcador=id_marcador)
+        if not self.almacen.eliminar_bm(id_marcador=id_marcador):
+            raise errors.BookmarkNotFound(id_marcador)
 
-        if not estado:
-            return f'No existe "{id_marcador}"'
-        else:
-            return f'se ha eliminado "{id_marcador}"'
+        mensaje = f'se ha eliminado "{id_marcador}"'
+        self.registro.registrar(mensaje)
+        return mensaje
 
 
     def listar_marcadores(self, workspace=None, nombre=None, enlace=None, etiquetas=None, fecha=None):
