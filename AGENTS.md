@@ -1,14 +1,29 @@
 # AGENTS.md
 
-Bether (formerly Flink) is a small Spanish-language Python CLI bookmark manager backed by SQLite/SQLAlchemy. The global command is `bt`; the entrypoint is `main.py`. There is no test suite, linter, CI, packaging config, or lockfile — `requirements.txt` pins exact versions.
+Bether (formerly Flink) is a small Spanish-language Python CLI bookmark manager
+backed by SQLite/SQLAlchemy. The global command is `bt`; the entrypoint is
+`main.py`. There is no test suite, linter, CI, packaging config, or lockfile —
+`requirements.txt` pins exact versions.
 
 ## Run / verify
 
 - Setup (the venv is gitignored): `python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt`
-- Run from the repo root: `venv/bin/python main.py show`, `venv/bin/python main.py add <url>`, `venv/bin/python main.py delete <id>`.
+- Run from the repo root: `venv/bin/python main.py bm`, `venv/bin/python main.py bm ad <url>`, `venv/bin/python main.py bm rm <id>`, `venv/bin/python main.py ws`, `venv/bin/python main.py ws rm <id>`, `venv/bin/python main.py v`.
 - The installed `bt` wrapper at `~/.local/bin/bt` runs `$HOME/Bether/venv/bin/python $HOME/Bether/main.py`.
 - There are no tests. Verify changes by exercising the CLI.
-- To avoid touching real data, point `HOME` at a temp directory: `HOME=/tmp/opencode/bt-test venv/bin/python main.py show`. `Path.home()` in `bether/config.py` follows `$HOME`.
+- To avoid touching real data, point `HOME` at a temp directory: `HOME=/tmp/opencode/bt-test venv/bin/python main.py bm`. `Path.home()` in `bether/config.py` follows `$HOME`.
+
+## CLI grammar
+
+Bether uses `bt <recurso> [<accion>] [opciones]`:
+
+- `recurso`: `bm` (bookmarks), `ws` (workspaces), `v` (version).
+- `accion`: `ad` (add), `rm` (remove). If omitted, the command lists.
+- `main.py` stores the chosen resource in `dest="recurso"` and the chosen action in `dest="accion"`.
+- When no action is given, `args.accion` is `None`; the dispatcher uses `args.accion or "ls"`.
+- `bt v` has no `accion` attribute. Branch on `args.recurso` before reading `args.accion`.
+- Flags must come **after** the action: `bt bm ad <url> -w Estudio` works; `bt bm -w Estudio ad <url>` loses the workspace because the nested subparser overwrites it.
+- The old flat commands (`show`, `add`, `delete`, `workspaces`, `delete-workspace`, `version`) were removed. There are no aliases.
 
 ## Data
 
@@ -18,7 +33,7 @@ Bether (formerly Flink) is a small Spanish-language Python CLI bookmark manager 
 
 ## Architecture
 
-- `main.py`: argparse wiring, command dispatch, and the single top-level `except BetherError`. No business rules.
+- `main.py`: argparse wiring (nested subparsers), command dispatch, and the single top-level `except BetherError`. No business rules.
 - `bether/manager.py`: business rules (URL validation, default workspace `All`, protecting `All`), orchestrates storage and the log.
 - `bether/storage.py`: SQLAlchemy models and queries only.
 - `bether/presenter.py`: tabulate tables and error-to-text translation.
@@ -34,8 +49,9 @@ Bether (formerly Flink) is a small Spanish-language Python CLI bookmark manager 
 - `consultar_ws` counts with `len(w.bookmarks)`, which loads every bookmark (N+1).
 - `_generar_nombres` returns the URL unchanged; automatic names are pending.
 - Duplicate URLs are allowed on purpose (the same URL can live in different workspaces).
-- `delete-workspace` deletes the workspace and all its bookmarks via cascade, without confirmation. `All` is protected.
-- Errors print to stdout and the process exits 0; `stderr` and exit codes are pending.
+- `bt ws rm` deletes the workspace and all its bookmarks via cascade, without confirmation. `All` is protected.
+- Domain errors print to stdout and the process exits 0; `stderr` and exit codes are pending. Argparse usage errors exit 2.
+- Bookmark ids and workspace ids are independent sequences and can collide; this is why the resource (`bm`/`ws`) is explicit in the command.
 
 ## Conventions
 

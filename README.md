@@ -8,14 +8,22 @@
  |____/ |_____|  |_|  |_| |_||_____||_| \_\
 ```
 
-**Gestor de marcadores para la terminal.** Guarda enlaces con nombre, etiquetas y
-workspaces, y encuéntralos con filtros combinables. Todo en SQLite, sin servidores
-ni cuentas.
+**Tus marcadores, en la terminal.** Guarda enlaces con nombre, etiquetas y
+workspaces, y encuéntralos con filtros combinables. Todo vive en un archivo
+SQLite local: sin cuentas, sin nube y sin navegador.
 
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
 ![License](https://img.shields.io/badge/License-GPLv3-blue)
 ![Version](https://img.shields.io/badge/Version-1.0-blue)
+
+## ¿Por qué Bether?
+
+- **Rápido.** Un comando y el enlace queda guardado.
+- **Local.** Tus datos viven en `~/.bether/`; nada sale de tu máquina.
+- **Simple.** Python y SQLite, sin servidores ni dependencias pesadas.
+- **Organizado.** Workspaces y etiquetas para separar contextos.
+- **Sin duplicados forzados.** La misma URL puede vivir en varios workspaces.
 
 ## Características
 
@@ -32,6 +40,8 @@ ni cuentas.
 
 Requiere Python 3 y Git.
 
+### 1. Clona y prepara el entorno
+
 ```bash
 git clone https://github.com/tebadev/Bether.git
 cd Bether
@@ -40,9 +50,9 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Comando global `bt` (opcional)
+### 2. Crea el comando global `bt` (opcional)
 
-Para no escribir `python3 main.py` ni activar el venv:
+Para no escribir `python3 main.py` ni activar el venv cada vez:
 
 ```bash
 mkdir -p ~/.local/bin
@@ -64,46 +74,78 @@ source ~/.bashrc
 
 > Ajusta `$HOME/Bether` si clonaste el proyecto en otra ruta.
 
-Si prefieres no instalarlo, usa `python3 main.py` desde la carpeta del proyecto.
-Todos los ejemplos siguientes funcionan igual con `bt` o con `python3 main.py`.
+Si prefieres no instalarlo, usa `venv/bin/python main.py` desde la carpeta del
+proyecto. Todos los ejemplos siguientes funcionan igual con `bt` o con
+`venv/bin/python main.py`.
 
 ## Inicio rápido
 
 ```bash
-bt add https://python.org -n "Python" -t "python,docs" -w Estudio
-bt show -w Estudio
-bt workspaces
+bt bm ad https://python.org -n "Python" -t "python,docs" -w Estudio
+bt bm -w Estudio
+bt ws
 ```
 
-## Comandos
+## Cómo se leen los comandos
 
-### `add` — agregar un marcador
+Bether usa una gramática de **recurso + acción**:
+
+```text
+bt <recurso> [<acción>] [opciones]
+```
+
+| Recurso | Qué maneja |
+|---|---|
+| `bm` | Marcadores (*bookmarks*) |
+| `ws` | Workspaces |
+| `v` | Versión del programa |
+
+Si omites la acción, Bether **lista**:
 
 ```bash
-bt add https://ejemplo.com
-bt add https://python.org -n "Python oficial" -t "python,docs" -w Estudio
+bt bm     # lista todos los marcadores
+bt ws     # lista todos los workspaces
 ```
 
-| Opción | Descripción | Por defecto |
-|---|---|---|
-| `-n`, `--name` | Nombre del marcador | La URL |
-| `-t`, `--tags` | Etiquetas separadas por coma | vacío |
-| `-w`, `--workspace` | Workspace donde se guarda | `All` |
+Las acciones disponibles son:
 
-### `show` — listar y filtrar
+| Acción | Significado |
+|---|---|
+| `ad` | agregar |
+| `rm` | eliminar |
+
+Así, `bt bm ad https://python.org` se lee como
+**Bether → marcadores → agregar → python.org**.
+
+> **¿Por qué `bm` y `ws` en vez de un solo `rm`?** Porque los ids de marcadores
+> y de workspaces son independientes y pueden coincidir. `bt bm rm 1` y
+> `bt ws rm 1` eliminan cosas distintas sin ambigüedad.
+
+## Referencia de comandos
+
+### Marcadores
+
+#### Listar
 
 ```bash
-bt show                        # todos
-bt show -w Estudio             # por workspace
-bt show -t python              # por etiqueta
-bt show -n Python              # por nombre
-bt show -u python.org          # por URL
-bt show -d 2026-11-29          # por fecha
-bt show -w Estudio -t python   # filtros combinados
+bt bm                        # todos
+bt bm -w Estudio             # por workspace
+bt bm -t python              # por etiqueta
+bt bm -n Python              # por nombre
+bt bm -u python.org          # por URL
+bt bm -d 2026-11-29          # por fecha
+bt bm -w Estudio -t python   # filtros combinados
 ```
 
-Todos los filtros son búsquedas parciales y se pueden combinar. La fecha acepta
-`YYYY-MM-DD`, `YYYY-MM` o `YYYY-MM-DD HH:MM:SS`.
+Todos los filtros son búsquedas parciales y se pueden combinar.
+
+| Opción | Descripción |
+|---|---|
+| `-w`, `--workspace` | Filtra por workspace |
+| `-t`, `--tags` | Filtra por etiqueta |
+| `-n`, `--name` | Filtra por nombre |
+| `-u`, `--url` | Filtra por URL |
+| `-d`, `--date` | Filtra por fecha (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`…) |
 
 Ejemplo de salida:
 
@@ -113,16 +155,37 @@ Ejemplo de salida:
    1  Python  https://python.org  python,docs  2026-11-29 22:00:00  Estudio
 ```
 
-### `delete` — eliminar un marcador
+#### Agregar
 
 ```bash
-bt delete 1
+bt bm ad https://ejemplo.com
+bt bm ad https://python.org -n "Python oficial" -t "python,docs" -w Estudio
 ```
 
-### `workspaces` — listar workspaces
+| Opción | Descripción | Por defecto |
+|---|---|---|
+| `-n`, `--name` | Nombre del marcador | La URL |
+| `-t`, `--tags` | Etiquetas separadas por coma | vacío |
+| `-w`, `--workspace` | Workspace donde se guarda | `All` |
+
+> Los flags van **después** de la acción:
+> `bt bm ad https://x -w Estudio` funciona;
+> `bt bm -w Estudio ad https://x` pierde el workspace.
+
+#### Eliminar
 
 ```bash
-bt workspaces
+bt bm rm 1
+```
+
+Elimina el marcador con ese id. Si no existe, muestra un mensaje de error.
+
+### Workspaces
+
+#### Listar
+
+```bash
+bt ws
 ```
 
 ```text
@@ -134,22 +197,45 @@ bt workspaces
 
 El workspace `All` se crea automáticamente y es el valor por defecto al agregar.
 
-### `delete-workspace` — eliminar un workspace
+#### Eliminar
 
 ```bash
-bt delete-workspace 2
+bt ws rm 2
 ```
 
-> ⚠️ Elimina el workspace **y todos sus marcadores**. Usa el id que muestra
-> `bt workspaces`. El workspace `All` no se puede eliminar.
+> ⚠️ Elimina el workspace **y todos sus marcadores** en cascada, sin confirmación.
+> Usa el id que muestra `bt ws`. El workspace `All` no se puede eliminar.
 
-### `version` — información del programa
+### Versión
 
 ```bash
-bt version
+bt v
 ```
 
 Muestra el logo, la versión, los autores y el enlace del repositorio.
+
+## Ejemplos
+
+Un flujo típico:
+
+```bash
+# Guardar tres enlaces en contextos distintos
+bt bm ad https://docs.python.org -n "Docs de Python" -t "python,docs" -w Estudio
+bt bm ad https://github.com -n "GitHub" -t "dev" -w Trabajo
+bt bm ad https://news.ycombinator.com -n "Hacker News" -t "noticias"
+
+# Ver todo lo de Estudio
+bt bm -w Estudio
+
+# Buscar por etiqueta y nombre a la vez
+bt bm -t python -n Docs
+
+# Ver workspaces y cuántos marcadores tiene cada uno
+bt ws
+
+# Borrar un marcador por id
+bt bm rm 2
+```
 
 ## Datos y respaldo
 
@@ -185,12 +271,13 @@ requirements.txt    # dependencias fijadas
 ## Roadmap
 
 - [ ] Exportar e importar marcadores en JSON.
-- [ ] Abrir marcadores con `bt open <id>`.
+- [ ] Abrir marcadores con `bt bm op <id>`.
 - [ ] Editar y mover marcadores sin borrar y volver a agregar.
+- [ ] Crear y renombrar workspaces (`bt ws ad`, `bt ws ed`).
 - [ ] Nombres automáticos legibles (dominio en vez de URL completa).
 - [ ] Mensajes de error por `stderr` y códigos de salida.
-- [ ] Tests automatizados con `pytest`.
 - [ ] Empaquetado con `pyproject.toml` y entry point.
+- [ ] Instalador con `curl` + `.sh` e instalación de la completación bash.
 
 ## Licencia
 
