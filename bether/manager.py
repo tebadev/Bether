@@ -1,6 +1,6 @@
 import validators
 from bether import errors
-
+from urllib.parse import urlparse
 
 WORKSPACE_DEFAULT = "All"
 
@@ -10,14 +10,26 @@ class Manager:
         self.registro = registro
 
 
-    def _generar_nombres(self, enlace):
-        return enlace
+    def _generar_nombres(self, url):
+        partes = urlparse(url=url)
+        nombre = partes.netloc.rsplit("@", 1)[-1]
+
+        if nombre.startswith("www."):
+            nombre = nombre[4:]
+
+        ruta = partes.path.rstrip("/")
+        if ruta:
+            nombre = f"{nombre}{ruta}"
+
+        return nombre or url
+
 
 
     def agregar_marcador(self, url, name=None, tags=None, workspace=None):
         if not validators.url(url):
             raise errors.InvalidURL(url)
 
+        name = (name or "").strip()
         if not name:
             name = self._generar_nombres(url)
 
