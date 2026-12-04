@@ -1,12 +1,11 @@
-# Flink
+# Bether
 
 ```text
-  ____  ______ _______ _    _ ______ _____
- |  _ \|  ____|__   __| |  | |  ____|  __ \
- | |_) | |__     | |  | |__| | |__  | |__) |
- |  _ <|  __|    | |  |  __  |  __| |  _  /
- | |_) | |____   | |  | |  | | |____| | \ \
- |____/|______|  |_|  |_|  |_|______|_|  \_\
+  ____   _____  _____  _   _  _____  ____
+ | __ ) | ____||_   _|| | | || ____||  _ \
+ |  _ \ |  _|    | |  | |_| ||  _|  | |_) |
+ | |_) || |___    | |  |  _  || |___ |  _ <
+ |____/ |_____|  |_|  |_| |_||_____||_| \_\
 ```
 
 **Gestor de marcadores para la terminal.** Guarda enlaces con nombre, etiquetas y
@@ -34,8 +33,8 @@ ni cuentas.
 Requiere Python 3 y Git.
 
 ```bash
-git clone https://github.com/tebadev/Flink.git
-cd Flink
+git clone https://github.com/tebadev/Bether.git
+cd Bether
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
@@ -43,14 +42,14 @@ pip install -r requirements.txt
 
 ### Comando global `bt` (opcional)
 
-Para no escribir `python3 fk.py` ni activar el venv:
+Para no escribir `python3 main.py` ni activar el venv:
 
 ```bash
 mkdir -p ~/.local/bin
 
 cat > ~/.local/bin/bt <<'EOF'
 #!/usr/bin/env bash
-exec "$HOME/Flink/venv/bin/python" "$HOME/Flink/fk.py" "$@"
+exec "$HOME/Bether/venv/bin/python" "$HOME/Bether/main.py" "$@"
 EOF
 
 chmod +x ~/.local/bin/bt
@@ -63,10 +62,10 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
 source ~/.bashrc
 ```
 
-> Ajusta `$HOME/Flink` si clonaste el proyecto en otra ruta.
+> Ajusta `$HOME/Bether` si clonaste el proyecto en otra ruta.
 
-Si prefieres no instalarlo, usa `python3 fk.py` desde la carpeta del proyecto.
-Todos los ejemplos siguientes funcionan igual con `bt` o con `python3 fk.py`.
+Si prefieres no instalarlo, usa `python3 main.py` desde la carpeta del proyecto.
+Todos los ejemplos siguientes funcionan igual con `bt` o con `python3 main.py`.
 
 ## Inicio rápido
 
@@ -159,7 +158,7 @@ Los datos viven en tu home, no en el repositorio:
 ```text
 ~/.bether/
 ├── bookmarks.db   # base SQLite
-└── flinklog       # registro de operaciones
+└── betherlog      # registro de operaciones
 ```
 
 La carpeta se crea automáticamente la primera vez. Para respaldar:
@@ -171,23 +170,27 @@ cp ~/.bether/bookmarks.db ~/.bether/bookmarks.backup.db
 ## Estructura
 
 ```text
-fk.py               # interfaz de línea de comandos y cableado
-flink/
-├── manager.py      # lógica: validar, agregar, eliminar, filtrar, formatear
-├── storage.py      # modelos Workspace/Bookmark y consultas SQLAlchemy
+main.py             # interfaz de línea de comandos y cableado
+bether/
+├── config.py       # rutas de datos (~/.bether)
+├── errors.py       # excepciones del dominio
 ├── logger.py       # registro de eventos con fecha
+├── manager.py      # reglas: validar, agregar, eliminar, filtrar
+├── presenter.py    # tablas y mensajes de error
+├── storage.py      # modelos Workspace/Bookmark y consultas SQLAlchemy
 └── version.py      # nombre, versión, autores y logo
 requirements.txt    # dependencias fijadas
 ```
 
 ## Roadmap
 
+- [ ] Exportar e importar marcadores en JSON.
+- [ ] Abrir marcadores con `bt open <id>`.
 - [ ] Editar y mover marcadores sin borrar y volver a agregar.
 - [ ] Nombres automáticos legibles (dominio en vez de URL completa).
 - [ ] Mensajes de error por `stderr` y códigos de salida.
 - [ ] Tests automatizados con `pytest`.
 - [ ] Empaquetado con `pyproject.toml` y entry point.
-- [ ] Corregir el nombre del programa en la ayuda de `argparse` (aparece como `tk`).
 
 ## Licencia
 
