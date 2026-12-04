@@ -1,5 +1,5 @@
 import argparse as ap
-from flink import config, errors, logger, manager, presenter, storage, version
+from bether import config, errors, logger, manager, presenter, storage, version
 
 
 def crear_parser():
@@ -47,9 +47,9 @@ def crear_parser():
     return parser
 
 
-def ejecutar(args, flink):
+def ejecutar(args, servicio):
     if args.command == "show":
-        datos = flink.listar_marcadores(
+        datos = servicio.listar_marcadores(
             workspace=args.workspace,
             nombre=args.name,
             enlace=args.url,
@@ -58,15 +58,15 @@ def ejecutar(args, flink):
         )
         print(presenter.tabla(datos, "No hay marcadores."))
     elif args.command == "add":
-        print(flink.agregar_marcador(
+        print(servicio.agregar_marcador(
             url=args.enlace, name=args.name, tags=args.tags, workspace=args.workspace
         ))
     elif args.command == "delete":
-        print(flink.eliminar_marcador(args.id))
+        print(servicio.eliminar_marcador(args.id))
     elif args.command == "workspaces":
-        print(presenter.tabla(flink.listar_workspaces(), "No hay workspaces."))
+        print(presenter.tabla(servicio.listar_workspaces(), "No hay workspaces."))
     elif args.command == "delete-workspace":
-        print(flink.eliminar_workspace(args.id))
+        print(servicio.eliminar_workspace(args.id))
     elif args.command == "version":
         print(version.texto_version())
 
@@ -76,7 +76,7 @@ def main():
 
     registro = logger.Registro(str(config.RUTA_LOG))
     almacen = storage.Almacen(str(config.RUTA_DB))
-    flink = manager.Manager(almacen, registro)
+    servicio = manager.Manager(almacen, registro)
 
     parser = crear_parser()
     args = parser.parse_args()
@@ -86,8 +86,8 @@ def main():
         return
 
     try:
-        ejecutar(args, flink)
-    except errors.FlinkError as e:
+        ejecutar(args, servicio)
+    except errors.BetherError as e:
         print(presenter.mensaje_error(e))
 
 

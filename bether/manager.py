@@ -1,5 +1,5 @@
 import validators
-from flink import errors
+from bether import errors
 
 
 WORKSPACE_DEFAULT = "All"

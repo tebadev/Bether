@@ -1,25 +1,25 @@
-class FlinkError(Exception):
-    """Error de dominio de Flink."""
+class BetherError(Exception):
+    """Error de dominio de Bether."""
 
 
-class WorkspaceNotFound(FlinkError):
+class WorkspaceNotFound(BetherError):
     def __init__(self, id_ws):
         self.id_ws = id_ws
         super().__init__(f"Workspace no encontrado: {id_ws}")
 
 
-class WorkspaceProtected(FlinkError):
+class WorkspaceProtected(BetherError):
     def __init__(self, nombre):
         self.nombre = nombre
         super().__init__(f"Workspace protegido: {nombre}")
 
-class InvalidURL(FlinkError):
+class InvalidURL(BetherError):
     def __init__(self, url):
         self.url = url
         super().__init__(f"URL inválida: {url}")
 
 
-class BookmarkNotFound(FlinkError):
+class BookmarkNotFound(BetherError):
     def __init__(self, id_marcador):
         self.id_marcador = id_marcador
         super().__init__(f"Marcador no encontrado: {id_marcador}")

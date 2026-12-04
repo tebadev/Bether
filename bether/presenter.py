@@ -1,5 +1,5 @@
 from tabulate import tabulate
-from flink import errors
+from bether import errors
 
 
 def tabla(datos, mensaje_vacio):
