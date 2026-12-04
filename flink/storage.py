@@ -30,9 +30,8 @@ class Bookmark(Base):
 
 
 class Almacen:
-    def __init__(self, name_db, registro):
+    def __init__(self, name_db):
         self.name_db = name_db
-        self.registro = registro
         self.engine = create_engine(f"sqlite:///{self.name_db}", echo=False)
         Base.metadata.create_all(self.engine)
         self.Session = sessionmaker(bind=self.engine)
@@ -41,8 +40,8 @@ class Almacen:
     def _limpiar(texto):
         return (texto or "").strip() or None
 
-    def guardar_bm(self, name, url, tags="", workspace="All"):
-        workspace = self._limpiar(workspace) or "All"
+    def guardar_bm(self, name, url, tags, workspace):
+        workspace = self._limpiar(workspace)
 
         with self.Session() as sesion:
             ws = sesion.query(Workspace).filter_by(name=workspace).first()
@@ -55,7 +54,6 @@ class Almacen:
             sesion.add(Bookmark(name=name, url=url, tags=tags, workspace_id=ws.id))
             sesion.commit()
 
-            self.registro.registrar(f"Marcador '{name}' guardado correctamente.")
             return workspace
 
 
@@ -124,16 +122,21 @@ class Almacen:
                 for w in workspaces
             ]
 
+    def obtener_ws(self, id_ws):
+        with self.Session() as sesion:
+            ws = sesion.query(Workspace).filter_by(id=id_ws).first()
+            if not ws:
+                return None
+            return {"id": ws.id, "name": ws.name}
+
     def eliminar_ws(self, id_ws):
         with self.Session() as sesion:
             ws = sesion.query(Workspace).filter_by(id=id_ws).first()
 
             if not ws:
-                return "no_existe"
-            if ws.name == "All":
-                return "protegido"
+                return False
 
             sesion.delete(ws)
             sesion.commit()
-            return "ok"
+            return True
         

@@ -1,19 +1,11 @@
 import argparse as ap
-from flink import logger, manager, storage, version
-from pathlib import Path
+from flink import config, errors, logger, manager, presenter, storage, version
 
-def main():
-    directorio = Path.home() / ".bether"
-    directorio.mkdir(parents=True, exist_ok=True)
 
-    registro = logger.Registro(str(directorio / "flinklog"))
-    almacen = storage.Almacen(str(directorio / "bookmarks.db"), registro)
-
-    flink = manager.manager(almacen, registro)
-
+def crear_parser():
     parser = ap.ArgumentParser(
-        prog="tk",
-        description="Herramienta CLI para controlar mi motor de procesamiento.",
+        prog="bt",
+        description=version.DESCRIPCION,
         epilog=(
             "Usa '%(prog)s [comando] --help' para más información sobre un"
             " comando."
@@ -52,28 +44,51 @@ def main():
 
     subparsers.add_parser("version", help="Muestra la versión y los créditos")
 
-    args = parser.parse_args()
+    return parser
 
+
+def ejecutar(args, flink):
     if args.command == "show":
-        print(flink.mostrar_marcadores(
+        datos = flink.listar_marcadores(
             workspace=args.workspace,
             nombre=args.name,
             enlace=args.url,
             etiquetas=args.tags,
             fecha=args.date,
-        ))
+        )
+        print(presenter.tabla(datos, "No hay marcadores."))
     elif args.command == "add":
-        print(flink.agregar_marcador(url=args.enlace, name=args.name, tags=args.tags, workspace=args.workspace))
+        print(flink.agregar_marcador(
+            url=args.enlace, name=args.name, tags=args.tags, workspace=args.workspace
+        ))
     elif args.command == "delete":
         print(flink.eliminar_marcador(args.id))
     elif args.command == "workspaces":
-        print(flink.mostrar_workspaces())
+        print(presenter.tabla(flink.listar_workspaces(), "No hay workspaces."))
     elif args.command == "delete-workspace":
-        print(flink.eliminar_workspace(args.id))
+        try:
+            print(flink.eliminar_workspace(args.id))
+        except errors.FlinkError as e:
+            print(presenter.mensaje_error(e))
     elif args.command == "version":
         print(version.texto_version())
-    else:
+
+
+def main():
+    config.preparar_directorio()
+
+    registro = logger.Registro(str(config.RUTA_LOG))
+    almacen = storage.Almacen(str(config.RUTA_DB))
+    flink = manager.Manager(almacen, registro)
+
+    parser = crear_parser()
+    args = parser.parse_args()
+
+    if not args.command:
         parser.print_help()
+        return
+
+    ejecutar(args, flink)
 
 
 if __name__ == "__main__":

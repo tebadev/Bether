@@ -1,8 +1,10 @@
 import validators
-from datetime import datetime
-from tabulate import tabulate
+from flink import errors
 
-class manager:
+
+WORKSPACE_DEFAULT = "All"
+
+class Manager:
     def __init__(self, almacen, registro):
         self.almacen = almacen
         self.registro = registro
@@ -13,55 +15,61 @@ class manager:
 
 
     def agregar_marcador(self, url, name=None, tags=None, workspace=None):
-
         if not validators.url(url):
             return f"Error: '{url}' no es una URL."
 
         if not name:
             name = self._generar_nombres(url)
 
-        workspace = self.almacen.guardar_bm(url=url, name=name, tags=tags, workspace=workspace)
+        workspace = (workspace or "").strip() or WORKSPACE_DEFAULT
 
-        return self.registro.registrar(
-            f"Se ha agregado el marcador '{name}' ({url}) en el workspace '{workspace}'."
+        workspace = self.almacen.guardar_bm(
+            url=url, name=name, tags=tags, workspace=workspace
+        )
+
+        mensaje = (
+            f"Se ha agregado el marcador '{name}' ({url}) "
+            f"en el workspace '{workspace}'."
+        )
+        self.registro.registrar(mensaje)
+        return mensaje
+
+
+    def eliminar_marcador(self, id_marcador):
+        estado = self.almacen.eliminar_bm(id_marcador=id_marcador)
+
+        if not estado:
+            return f'No existe "{id_marcador}"'
+        else:
+            return f'se ha eliminado "{id_marcador}"'
+
+
+    def listar_marcadores(self, workspace=None, nombre=None, enlace=None, etiquetas=None, fecha=None):
+        return self.almacen.consultar_bm(
+            workspace=workspace,
+            nombre=nombre,
+            enlace=enlace,
+            etiquetas=etiquetas,
+            fecha=fecha,
         )
 
 
-    def eliminar_marcador(self, id):
-        estado = self.almacen.eliminar_bm(id_marcador=id)
-
-        if not estado:
-            return f'No existe "{id}"'
-        else: 
-            return f'se ha eliminado "{id}"'
-
-
-    def mostrar_marcadores(self, workspace=None, nombre=None, enlace=None, etiquetas=None, fecha=None):
-        datos = self.almacen.consultar_bm(workspace=workspace, nombre=nombre, enlace=enlace, etiquetas=etiquetas, fecha=fecha)
-
-        if not datos:
-            return "No hay marcadores."
-
-        tabla = tabulate(datos, headers="keys", tablefmt="simple")
-
-        return tabla
-
-
-    def mostrar_workspaces(self):
-        datos = self.almacen.consultar_ws()
-
-        if not datos:
-            return "No hay workspaces."
-
-        return tabulate(datos, headers="keys", tablefmt="simple")
+    def listar_workspaces(self):
+        return self.almacen.consultar_ws()
+    
 
     def eliminar_workspace(self, id_ws):
-        estado = self.almacen.eliminar_ws(id_ws)
+        ws = self.almacen.obtener_ws(id_ws)
 
-        if estado == "no_existe":
-            return f"No existe el workspace {id_ws}."
-        if estado == "protegido":
-            return "No se puede eliminar el workspace 'All'."
+        if ws is None:
+            raise errors.WorkspaceNotFound(id_ws)
 
-        return self.registro.registrar(f"Workspace {id_ws} eliminado.")
+        if ws["name"] == WORKSPACE_DEFAULT:
+            raise errors.WorkspaceProtected(ws["name"])
 
+        if not self.almacen.eliminar_ws(id_ws):
+            raise errors.WorkspaceNotFound(id_ws)
+
+        mensaje = f"Workspace {id_ws} eliminado."
+        self.registro.registrar(mensaje)
+        return mensaje

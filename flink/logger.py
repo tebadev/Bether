@@ -8,4 +8,3 @@ class Registro:
         with open(self.ruta_log, "a", encoding="utf-8") as archivo:
             fecha = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             archivo.write(f"[{fecha}] {mensaje}\n")
-            return mensaje
