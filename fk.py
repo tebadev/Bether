@@ -66,10 +66,7 @@ def ejecutar(args, flink):
     elif args.command == "workspaces":
         print(presenter.tabla(flink.listar_workspaces(), "No hay workspaces."))
     elif args.command == "delete-workspace":
-        try:
-            print(flink.eliminar_workspace(args.id))
-        except errors.FlinkError as e:
-            print(presenter.mensaje_error(e))
+        print(flink.eliminar_workspace(args.id))
     elif args.command == "version":
         print(version.texto_version())
 
@@ -88,7 +85,10 @@ def main():
         parser.print_help()
         return
 
-    ejecutar(args, flink)
+    try:
+        ejecutar(args, flink)
+    except errors.FlinkError as e:
+        print(presenter.mensaje_error(e))
 
 
 if __name__ == "__main__":
