@@ -15,7 +15,7 @@ SQLite local: sin cuentas, sin nube y sin navegador.
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
 ![License](https://img.shields.io/badge/License-GPLv3-blue)
-![Version](https://img.shields.io/badge/Version-2.1.0-blue)
+![Version](https://img.shields.io/badge/Version-2.2.0-blue)
 
 ## ¿Por qué Bether?
 
@@ -32,6 +32,7 @@ SQLite local: sin cuentas, sin nube y sin navegador.
 - Validación de URLs al guardar.
 - Nombres automáticos legibles a partir de la URL.
 - Abrir un marcador o todos los de un workspace en el navegador.
+- Editar un marcador sin borrarlo: enlace, nombre, etiquetas o workspace.
 - Workspaces con conteo de marcadores y borrado en cascada.
 - Registro de operaciones en un log con fecha y hora.
 - Errores por `stderr` y códigos de salida compatibles con Unix.
@@ -116,6 +117,8 @@ Las acciones disponibles son:
 |---|---|
 | `ad` | agregar |
 | `rm` | eliminar |
+| `op` | abrir en el navegador |
+| `ed` | editar |
 
 Así, `bt bm ad https://python.org` se lee como
 **Bether → marcadores → agregar → python.org**.
@@ -191,6 +194,32 @@ bt bm op 1
 
 Abre la URL del marcador con el navegador por defecto del sistema. Si el id no
 existe, muestra un mensaje de error.
+
+#### Editar
+
+```bash
+bt bm ed 1 -n "Docs de Python"          # cambiar el nombre
+bt bm ed 1 -t "python,docs,web"         # cambiar las etiquetas
+bt bm ed 1 -w Trabajo                   # mover a otro workspace
+bt bm ed 1 -u https://python.org/       # cambiar el enlace
+bt bm ed 1 -n "Nuevo" -t "a,b" -w Datos -u https://x.com
+```
+
+| Opción | Descripción |
+|---|---|
+| `-u`, `--url` | Nuevo enlace (se valida igual que al agregar) |
+| `-n`, `--name` | Nuevo nombre (`-n ""` lo regenera desde la URL) |
+| `-t`, `--tags` | Nuevas etiquetas (`-t ""` las vacía) |
+| `-w`, `--workspace` | Nuevo workspace (se crea si no existe) |
+
+El id y la fecha de creación no cambian. Si el valor nuevo es igual al actual,
+Bether responde `sin cambios` y no escribe en la base.
+
+> El nombre **no** se regenera solo al cambiar la URL: así no se pisa un nombre
+> que elegiste tú. Si quieres el nombre automático, pasa `-n ""`.
+
+Sin ninguna opción, `bt bm ed 1` no hace nada y devuelve el código de salida 2,
+porque el comando no indica qué cambiar.
 
 ### Workspaces
 
@@ -309,7 +338,7 @@ bether/
 ├── config.py       # rutas de datos (~/.bether)
 ├── errors.py       # excepciones del dominio
 ├── logger.py       # registro de eventos con fecha
-├── manager.py      # reglas: validar, agregar, eliminar, filtrar
+├── manager.py      # reglas: validar, agregar, editar, eliminar, filtrar
 ├── presenter.py    # tablas y mensajes de error
 ├── storage.py      # modelos Workspace/Bookmark y consultas SQLAlchemy
 └── version.py      # nombre, versión, autores y logo
@@ -319,7 +348,6 @@ requirements.txt    # dependencias fijadas
 ## Roadmap
 
 - [ ] Exportar e importar marcadores en JSON.
-- [ ] Editar y mover marcadores sin borrar y volver a agregar.
 - [ ] Crear y renombrar workspaces (`bt ws ad`, `bt ws ed`).
 - [ ] Empaquetado con `pyproject.toml` y entry point.
 - [ ] Instalador con `curl` + `.sh` e instalación de la completación bash.
