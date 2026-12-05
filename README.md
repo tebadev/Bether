@@ -34,6 +34,7 @@ SQLite local: sin cuentas, sin nube y sin navegador.
 - Abrir un marcador o todos los de un workspace en el navegador.
 - Workspaces con conteo de marcadores y borrado en cascada.
 - Registro de operaciones en un log con fecha y hora.
+- Errores por `stderr` y códigos de salida compatibles con Unix.
 - Datos locales en `~/.bether/`, independientes del directorio actual.
 - Se puede usar como `bt` desde cualquier carpeta.
 - La misma URL puede guardarse en distintos workspaces.
@@ -234,6 +235,33 @@ bt v
 
 Muestra el logo, la versión, los autores y el enlace del repositorio.
 
+## Salida y códigos de salida
+
+Bether sigue la convención de Unix: el resultado va por **stdout** y los
+errores por **stderr**.
+
+| Situación | Flujo | Código |
+|---|---|---:|
+| Listados, confirmaciones y `bt v` | stdout | 0 |
+| Resultado vacío (`No hay marcadores.`) | stdout | 0 |
+| Error de dominio (id inexistente, URL inválida) | stderr | 1 |
+| Error de uso (opción o recurso inválido) | stderr | 2 |
+
+Eso permite separar el resultado de los errores:
+
+```bash
+bt bm > marcadores.txt            # solo el resultado
+bt bm op 99 2> errores.txt        # solo el error
+bt bm > salida.txt 2> errores.txt # cada uno en su archivo
+```
+
+Y comprobar el resultado desde un script:
+
+```bash
+bt bm op 99
+echo $?   # 1
+```
+
 ## Ejemplos
 
 Un flujo típico:
@@ -293,7 +321,6 @@ requirements.txt    # dependencias fijadas
 - [ ] Exportar e importar marcadores en JSON.
 - [ ] Editar y mover marcadores sin borrar y volver a agregar.
 - [ ] Crear y renombrar workspaces (`bt ws ad`, `bt ws ed`).
-- [ ] Mensajes de error por `stderr` y códigos de salida.
 - [ ] Empaquetado con `pyproject.toml` y entry point.
 - [ ] Instalador con `curl` + `.sh` e instalación de la completación bash.
 

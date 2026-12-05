@@ -50,7 +50,7 @@ Bether uses `bt <recurso> [<accion>] [opciones]`:
 - `_generar_nombres` returns the URL unchanged; automatic names are pending.
 - Duplicate URLs are allowed on purpose (the same URL can live in different workspaces).
 - `bt ws rm` deletes the workspace and all its bookmarks via cascade, without confirmation. `All` is protected.
-- Domain errors print to stdout and the process exits 0; `stderr` and exit codes are pending. Argparse usage errors exit 2.
+- Domain errors go to `stderr` with exit code 1; success exits 0 and argparse usage errors exit 2. `main()` returns the code and `sys.exit(main())` propagates it. `SIGPIPE` is restored to `SIG_DFL` so `bt bm | head` does not traceback.
 - Bookmark ids and workspace ids are independent sequences and can collide; this is why the resource (`bm`/`ws`) is explicit in the command.
 
 ## Conventions
