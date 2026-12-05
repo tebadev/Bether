@@ -1,6 +1,10 @@
 import argparse as ap
+import signal
+import sys
 from bether import config, errors, logger, manager, presenter, storage, version
 
+if hasattr(signal, "SIGPIPE"):
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)
 
 def crear_parser():
     parser = ap.ArgumentParser(
@@ -146,13 +150,16 @@ def main():
 
     if not args.recurso:
         parser.print_help()
-        return
+        return 0
 
     try:
         ejecutar(args, servicio)
     except errors.BetherError as e:
-        print(presenter.mensaje_error(e))
+        print(presenter.mensaje_error(e), file=sys.stderr)
+        return 1
+
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
