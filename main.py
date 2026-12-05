@@ -84,6 +84,7 @@ def crear_parser():
     parser_bm_ed.add_argument(
         "id", type=int, help="El id del marcador a editar"
     )
+    parser_bm_ed.add_argument("-u", "--url", help="Nuevo enlace")
     parser_bm_ed.add_argument("-n", "--name", help="Nuevo nombre")
     parser_bm_ed.add_argument(
         "-t", "--tags", help="Nuevas etiquetas separadas por coma"
@@ -137,6 +138,7 @@ def ejecutar(args, servicio):
         elif accion == "ed":
             print(servicio.editar_marcador(
                 id_marcador=args.id,
+                url=args.url,
                 name=args.name,
                 tags=args.tags,
                 workspace=args.workspace,
@@ -176,8 +178,9 @@ def main():
         and args.name is None
         and args.tags is None
         and args.workspace is None
+        and args.url is None
     ):
-        print("Nada que cambiar. Usa -n, -t o -w.", file=sys.stderr)
+        print("Nada que cambiar. Usa -n, -t, -w o -u.", file=sys.stderr)
         return 2
 
     try:

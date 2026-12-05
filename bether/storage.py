@@ -125,12 +125,15 @@ class Almacen:
                 return True
             return False
 
-    def actualizar_bm(self, id_marcador, name=None, tags=None, workspace=None):
+    def actualizar_bm(self, id_marcador, url=None, name=None, tags=None, workspace=None):
         with self.Session() as sesion:
             marcador = sesion.query(Bookmark).filter_by(id=id_marcador).first()
 
             if not marcador:
                 return False
+
+            if url is not None:
+                marcador.url = url
 
             if name is not None:
                 marcador.name = name

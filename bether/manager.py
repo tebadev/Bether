@@ -76,16 +76,23 @@ class Manager:
             fecha=fecha,
         )
 
-    def editar_marcador(self, id_marcador, name=None, tags=None, workspace=None):
+    def editar_marcador(
+        self, id_marcador, url=None, name=None, tags=None, workspace=None
+    ):
         marcador = self.almacen.obtener_bm(id_marcador)
 
         if marcador is None:
             raise errors.BookmarkNotFound(id_marcador)
 
+        if url is not None:
+            url = url.strip()
+            if not validators.url(url):
+                raise errors.InvalidURL(url)
+
         if name is not None:
             name = name.strip()
             if not name:
-                name = self._generar_nombres(marcador["url"])
+                name = self._generar_nombres(url or marcador["url"])
 
         if tags is not None:
             tags = tags.strip()
@@ -94,7 +101,8 @@ class Manager:
             workspace = workspace.strip() or None
 
         hay_cambios = (
-            (name is not None and name != marcador["name"])
+            (url is not None and url != marcador["url"])
+            or (name is not None and name != marcador["name"])
             or (tags is not None and tags != (marcador["tags"] or ""))
             or (workspace is not None and workspace != marcador["workspace"])
         )
@@ -106,6 +114,7 @@ class Manager:
 
         if not self.almacen.actualizar_bm(
             id_marcador,
+            url=url,
             name=name,
             tags=tags,
             workspace=workspace,
