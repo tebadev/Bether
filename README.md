@@ -31,7 +31,7 @@ SQLite local: sin cuentas, sin nube y sin navegador.
 - Filtrar por workspace, etiqueta, nombre, URL o fecha, y combinar filtros.
 - Validación de URLs al guardar.
 - Nombres automáticos legibles a partir de la URL.
-- Abrir marcadores en el navegador con `bt bm op <id>`.
+- Abrir un marcador o todos los de un workspace en el navegador.
 - Workspaces con conteo de marcadores y borrado en cascada.
 - Registro de operaciones en un log con fecha y hora.
 - Datos locales en `~/.bether/`, independientes del directorio actual.
@@ -216,6 +216,15 @@ bt ws rm 2
 
 > ⚠️ Elimina el workspace **y todos sus marcadores** en cascada, sin confirmación.
 > Usa el id que muestra `bt ws`. El workspace `All` no se puede eliminar.
+
+#### Abrir en el navegador
+
+```bash
+bt ws op 2
+```
+
+Abre en pestañas todas las URLs del workspace indicado. Si el workspace no
+existe, muestra un mensaje de error; si está vacío, lo indica sin abrir nada.
 
 ### Versión
 
