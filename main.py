@@ -5,14 +5,39 @@ from bether import config, errors, logger, manager, presenter, storage, version
 def crear_parser():
     parser = ap.ArgumentParser(
         prog="bt",
+        usage="%(prog)s [-h] <recurso> ...",
         description=version.DESCRIPCION,
+        add_help=False,
+        formatter_class=ap.RawDescriptionHelpFormatter,
         epilog=(
-            "Usa '%(prog)s [recurso] [accion] --help' para más información"
-            " sobre un recurso o una acción."
+            "recursos:\n"
+            "  bm   Marcadores: listar, agregar, borrar, abrir\n"
+            "  ws   Workspaces: listar, borrar, abrir\n"
+            "  v    Versión y créditos\n"
+            "\n"
+            "acciones:\n"
+            "  bt bm                     Lista y filtra marcadores\n"
+            "  bt bm ad <url>            Agrega un marcador\n"
+            "  bt bm rm <id>             Elimina un marcador\n"
+            "  bt bm op <id>             Abre un marcador en el navegador\n"
+            "\n"
+            "  bt ws                     Lista los workspaces\n"
+            "  bt ws rm <id>             Elimina un workspace y sus marcadores\n"
+            "  bt ws op <id>             Abre todos sus marcadores\n"
+            "\n"
+            "filtros de bt bm:\n"
+            "  -w, --workspace <nombre>  Filtra por workspace\n"
+            "  -t, --tags <etiquetas>    Filtra por etiqueta (separadas por coma)\n"
+            "  -n, --name <texto>        Filtra por nombre\n"
+            "  -u, --url <texto>         Filtra por URL\n"
+            "  -d, --date <fecha>        Filtra por fecha (2026-12-04)\n"
+            "\n"
+            "Usa 'bt bm --help' o 'bt ws --help' para el detalle de cada recurso."
         ),
     )
+    parser.add_argument("-h", "--help", action="help", help=ap.SUPPRESS)
     recursos = parser.add_subparsers(
-        dest="recurso", help="Recursos disponibles"
+        dest="recurso", metavar="<recurso>", help=ap.SUPPRESS
     )
 
     # --- Marcadores ---
