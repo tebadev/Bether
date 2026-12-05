@@ -96,3 +96,21 @@ class Manager:
         mensaje = f"Workspace {id_ws} eliminado."
         self.registro.registrar(mensaje)
         return mensaje
+
+    def abrir_workspace(self, id_ws):
+        ws = self.almacen.obtener_ws(id_ws)
+        if ws is None:
+            raise errors.WorkspaceNotFound(id_ws)
+
+        marcadores = self.almacen.consultar_bm(workspace=ws["name"])
+        if not marcadores:
+            return f"El workspace '{ws['name']}' no tiene marcadores."
+
+        for marcador in marcadores:
+            if not webbrowser.open_new_tab(marcador["url"]):
+                raise errors.BrowserError(marcador["url"])
+
+        cantidad = len(marcadores)
+        sustantivo = "marcador" if cantidad == 1 else "marcadores"
+
+        return f"Abriendo {cantidad} {sustantivo} del workspace '{ws['name']}'."

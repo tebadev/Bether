@@ -60,6 +60,11 @@ def crear_parser():
     )
     parser_ws_rm.add_argument("id", type=int, help="Id del workspace")
 
+    parser_ws_op = ws_acciones.add_parser(
+        "op", help="Abre todos los marcadores de un workspace"
+    )
+    parser_ws_op.add_argument("id", type=int, help="Id del workspace")
+
     # --- Versión ---
     recursos.add_parser("v", help="Muestra la versión y los créditos")
 
@@ -98,7 +103,8 @@ def ejecutar(args, servicio):
             ))
         elif accion == "rm":
             print(servicio.eliminar_workspace(args.id))
-
+        elif accion == "op":
+            print(servicio.abrir_workspace(args.id))
     elif args.recurso == "v":
         print(version.texto_version())
 
