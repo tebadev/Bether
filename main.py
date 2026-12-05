@@ -15,7 +15,7 @@ def crear_parser():
         formatter_class=ap.RawDescriptionHelpFormatter,
         epilog=(
             "recursos:\n"
-            "  bm   Marcadores: listar, agregar, borrar, abrir\n"
+            "  bm   Marcadores: listar, agregar, editar, borrar, abrir\n"
             "  ws   Workspaces: listar, borrar, abrir\n"
             "  v    Versión y créditos\n"
             "\n"
@@ -24,6 +24,7 @@ def crear_parser():
             "  bt bm ad <url>            Agrega un marcador\n"
             "  bt bm rm <id>             Elimina un marcador\n"
             "  bt bm op <id>             Abre un marcador en el navegador\n"
+            "  bt bm ed <id>             Edita un marcador (-u, -n, -t, -w)\n"
             "\n"
             "  bt ws                     Lista los workspaces\n"
             "  bt ws rm <id>             Elimina un workspace y sus marcadores\n"
