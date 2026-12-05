@@ -76,6 +76,45 @@ class Manager:
             fecha=fecha,
         )
 
+    def editar_marcador(self, id_marcador, name=None, tags=None, workspace=None):
+        marcador = self.almacen.obtener_bm(id_marcador)
+
+        if marcador is None:
+            raise errors.BookmarkNotFound(id_marcador)
+
+        if name is not None:
+            name = name.strip()
+            if not name:
+                name = self._generar_nombres(marcador["url"])
+
+        if tags is not None:
+            tags = tags.strip()
+
+        if workspace is not None:
+            workspace = workspace.strip() or None
+
+        hay_cambios = (
+            (name is not None and name != marcador["name"])
+            or (tags is not None and tags != (marcador["tags"] or ""))
+            or (workspace is not None and workspace != marcador["workspace"])
+        )
+
+        if not hay_cambios:
+            mensaje = f'Marcador "{id_marcador}" sin cambios.'
+            self.registro.registrar(mensaje)
+            return mensaje
+
+        if not self.almacen.actualizar_bm(
+            id_marcador,
+            name=name,
+            tags=tags,
+            workspace=workspace,
+        ):
+            raise errors.BookmarkNotFound(id_marcador)
+
+        mensaje = f'Marcador "{id_marcador}" actualizado.'
+        self.registro.registrar(mensaje)
+        return mensaje
 
     def listar_workspaces(self):
         return self.almacen.consultar_ws()

@@ -78,6 +78,17 @@ def crear_parser():
         "id", type=int, help="El id del marcador a abrir"
     )
 
+    parser_bm_ed = bm_acciones.add_parser(
+        "ed", help="Edita un marcador por id"
+    )
+    parser_bm_ed.add_argument(
+        "id", type=int, help="El id del marcador a editar"
+    )
+    parser_bm_ed.add_argument("-n", "--name", help="Nuevo nombre")
+    parser_bm_ed.add_argument(
+        "-t", "--tags", help="Nuevas etiquetas separadas por coma"
+    )
+    parser_bm_ed.add_argument("-w", "--workspace", help="Nuevo workspace")
     # --- Workspaces ---
     parser_ws = recursos.add_parser("ws", help="Workspaces")
     ws_acciones = parser_ws.add_subparsers(
@@ -123,6 +134,13 @@ def ejecutar(args, servicio):
             print(servicio.eliminar_marcador(args.id))
         elif accion == "op":
             print(servicio.abrir_marcador(args.id))
+        elif accion == "ed":
+            print(servicio.editar_marcador(
+                id_marcador=args.id,
+                name=args.name,
+                tags=args.tags,
+                workspace=args.workspace,
+            ))
 
     elif args.recurso == "ws":
         accion = args.accion or "ls"
@@ -151,6 +169,16 @@ def main():
     if not args.recurso:
         parser.print_help()
         return 0
+
+    if (
+        args.recurso == "bm"
+        and args.accion == "ed"
+        and args.name is None
+        and args.tags is None
+        and args.workspace is None
+    ):
+        print("Nada que cambiar. Usa -n, -t o -w.", file=sys.stderr)
+        return 2
 
     try:
         ejecutar(args, servicio)

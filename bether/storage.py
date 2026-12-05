@@ -108,7 +108,13 @@ class Almacen:
             b = sesion.query(Bookmark).filter_by(id=id_marcador).first()
             if not b:
                 return None
-            return {"id": b.id, "name": b.name, "url": b.url}
+            return {
+                "id": b.id,
+                "name": b.name,
+                "url": b.url,
+                "tags": b.tags,
+                "workspace": b.workspace_rel.name,
+            }
         
     def eliminar_bm(self, id_marcador):
         with self.Session() as sesion:
@@ -118,6 +124,30 @@ class Almacen:
                 sesion.commit()
                 return True
             return False
+
+    def actualizar_bm(self, id_marcador, name=None, tags=None, workspace=None):
+        with self.Session() as sesion:
+            marcador = sesion.query(Bookmark).filter_by(id=id_marcador).first()
+
+            if not marcador:
+                return False
+
+            if name is not None:
+                marcador.name = name
+
+            if tags is not None:
+                marcador.tags = tags
+
+            if workspace is not None:
+                ws = sesion.query(Workspace).filter_by(name=workspace).first()
+                if not ws:
+                    ws = Workspace(name=workspace)
+                    sesion.add(ws)
+                    sesion.flush()
+                marcador.workspace_rel = ws
+
+            sesion.commit()
+            return True
 
 
     # Workspaces
