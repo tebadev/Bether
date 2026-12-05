@@ -30,6 +30,8 @@ SQLite local: sin cuentas, sin nube y sin navegador.
 - Agregar marcadores con **nombre**, **etiquetas** y **workspace**.
 - Filtrar por workspace, etiqueta, nombre, URL o fecha, y combinar filtros.
 - Validación de URLs al guardar.
+- Nombres automáticos legibles a partir de la URL.
+- Abrir marcadores en el navegador con `bt bm op <id>`.
 - Workspaces con conteo de marcadores y borrado en cascada.
 - Registro de operaciones en un log con fecha y hora.
 - Datos locales en `~/.bether/`, independientes del directorio actual.
@@ -180,6 +182,15 @@ bt bm rm 1
 
 Elimina el marcador con ese id. Si no existe, muestra un mensaje de error.
 
+#### Abrir en el navegador
+
+```bash
+bt bm op 1
+```
+
+Abre la URL del marcador con el navegador por defecto del sistema. Si el id no
+existe, muestra un mensaje de error.
+
 ### Workspaces
 
 #### Listar
@@ -271,10 +282,8 @@ requirements.txt    # dependencias fijadas
 ## Roadmap
 
 - [ ] Exportar e importar marcadores en JSON.
-- [ ] Abrir marcadores con `bt bm op <id>`.
 - [ ] Editar y mover marcadores sin borrar y volver a agregar.
 - [ ] Crear y renombrar workspaces (`bt ws ad`, `bt ws ed`).
-- [ ] Nombres automáticos legibles (dominio en vez de URL completa).
 - [ ] Mensajes de error por `stderr` y códigos de salida.
 - [ ] Empaquetado con `pyproject.toml` y entry point.
 - [ ] Instalador con `curl` + `.sh` e instalación de la completación bash.
