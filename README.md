@@ -15,7 +15,7 @@ SQLite local: sin cuentas, sin nube y sin navegador.
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
 ![License](https://img.shields.io/badge/License-GPLv3-blue)
-![Version](https://img.shields.io/badge/Version-2.2.0-blue)
+![Version](https://img.shields.io/badge/Version-2.3.0-blue)
 
 ## ¿Por qué Bether?
 
@@ -34,6 +34,7 @@ SQLite local: sin cuentas, sin nube y sin navegador.
 - Abrir un marcador o todos los de un workspace en el navegador.
 - Editar un marcador sin borrarlo: enlace, nombre, etiquetas o workspace.
 - Workspaces con conteo de marcadores y borrado en cascada.
+- Renombrar workspaces sin mover sus marcadores.
 - Registro de operaciones en un log con fecha y hora.
 - Errores por `stderr` y códigos de salida compatibles con Unix.
 - Datos locales en `~/.bether/`, independientes del directorio actual.
@@ -256,6 +257,23 @@ bt ws op 2
 Abre en pestañas todas las URLs del workspace indicado. Si el workspace no
 existe, muestra un mensaje de error; si está vacío, lo indica sin abrir nada.
 
+#### Renombrar
+
+```bash
+bt ws ed 2 -n Proyecto
+```
+
+| Opción | Descripción |
+|---|---|
+| `-n`, `--name` | Nuevo nombre (obligatorio) |
+
+Renombra el workspace sin tocar sus marcadores: la relación es por id, así que
+siguen dentro. El nombre no puede quedar vacío ni repetirse, y `All` no se puede
+renombrar.
+
+El nombre distingue mayúsculas: `Estudio` y `estudio` son dos workspaces
+distintos, igual que en la base de datos.
+
 ### Versión
 
 ```bash
@@ -348,7 +366,7 @@ requirements.txt    # dependencias fijadas
 ## Roadmap
 
 - [ ] Exportar e importar marcadores en JSON.
-- [ ] Crear y renombrar workspaces (`bt ws ad`, `bt ws ed`).
+- [ ] Crear workspaces vacíos (`bt ws ad`).
 - [ ] Empaquetado con `pyproject.toml` y entry point.
 - [ ] Instalador con `curl` + `.sh` e instalación de la completación bash.
 

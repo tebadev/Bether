@@ -1,4 +1,4 @@
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 NOMBRE = "Bether"
 DESCRIPCION = "Gestor de marcadores por línea de comandos."
 AUTORES = ["tebadev"]
