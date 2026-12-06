@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="#demo">Demo</a> •
+  <a href="#ejemplo">Ejemplo</a> •
   <a href="#instalación">Instalación</a> •
   <a href="#uso-rápido">Uso rápido</a> •
   <a href="#referencia-de-comandos">Comandos</a> •
@@ -22,15 +22,9 @@
   <a href="#roadmap">Roadmap</a>
 </p>
 
-## Demo
+## Ejemplo
 
-**[Descargar la demo](demo/demo.mp4)** (mp4, 4 MB, 2:31) — recorre todos los comandos,
-del alta de un marcador al renombrado de un workspace.
-
-> GitHub no reproduce vídeos dentro del README: descarga el archivo y ábrelo con tu
-> reproductor.
-
-Y así se ve por dentro:
+Así se ve `bt bm` con cuatro marcadores:
 
 ```console
 $ bt bm
@@ -58,11 +52,6 @@ y sin sincronización que mantener.
 | Filtros combinables (workspace + tag + nombre + fecha) | ✅ | parcial |
 | Se respalda con un `cp` | ✅ | según el perfil |
 | Se puede usar en scripts | ✅ | ❌ |
-| Interfaz gráfica | ❌ | ✅ |
-
-> **Alcance:** es una herramienta personal, para un solo equipo y una sola
-> persona. No hay extensión de navegador, sincronización entre dispositivos ni
-> empaquetado en PyPI.
 
 ## Instalación
 
@@ -444,9 +433,6 @@ bether/
 - [ ] Crear workspaces vacíos (`bt ws ad`).
 - [ ] Empaquetado con `pyproject.toml` y entry point.
 - [ ] Instalador con `curl` + `.sh`.
-
-Lo que queda fuera a propósito: interfaz gráfica, sincronización entre
-dispositivos y cualquier dependencia que no esté en `requirements.txt`.
 
 ## Licencia
 

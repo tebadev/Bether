@@ -230,3 +230,6 @@ bookmarks.db-shm
 
 # Instrucciones para agentes: viven fuera del repositorio
 AGENTS.md
+
+# Grabación de la demo: se regenera con demo.tape
+demo/
