@@ -13,7 +13,7 @@ def mensaje_error(error):
         return f"No existe el workspace {error.id_ws}."
 
     if isinstance(error, errors.WorkspaceProtected):
-        return f"No se puede eliminar el workspace '{error.nombre}'."
+        return f"Workspace protegido: '{error.nombre}'."
 
     if isinstance(error, errors.InvalidURL):
         return f"Error: '{error.url}' no es una URL."
