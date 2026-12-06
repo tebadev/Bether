@@ -180,3 +180,21 @@ class Almacen:
             sesion.commit()
             return True
         
+    def renombrar_ws(self, id_ws, nombre):
+        with self.Session() as sesion:
+            ws = sesion.query(Workspace).filter_by(id=id_ws).first()
+
+            if not ws:
+                return False
+
+            ws.name = nombre
+            sesion.commit()
+            return True
+        
+    def obtener_ws_por_nombre(self, nombre):
+        with self.Session() as sesion:
+            ws = sesion.query(Workspace).filter_by(name=nombre).first()
+            if not ws:
+                return None
+            return {"id": ws.id, "name": ws.name}
+        

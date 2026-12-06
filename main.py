@@ -6,6 +6,12 @@ from bether import config, errors, logger, manager, presenter, storage, version
 if hasattr(signal, "SIGPIPE"):
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)
 
+def _nombre_ws(texto):
+    nombre = texto.strip()
+    if not nombre:
+        raise ap.ArgumentTypeError("el nombre no puede estar vacío")
+    return nombre
+
 def crear_parser():
     parser = ap.ArgumentParser(
         prog="bt",
@@ -16,7 +22,7 @@ def crear_parser():
         epilog=(
             "recursos:\n"
             "  bm   Marcadores: listar, agregar, editar, borrar, abrir\n"
-            "  ws   Workspaces: listar, borrar, abrir\n"
+            "  ws   Workspaces: listar, renombrar, borrar, abrir\n"
             "  v    Versión y créditos\n"
             "\n"
             "acciones:\n"
@@ -29,6 +35,7 @@ def crear_parser():
             "  bt ws                     Lista los workspaces\n"
             "  bt ws rm <id>             Elimina un workspace y sus marcadores\n"
             "  bt ws op <id>             Abre todos sus marcadores\n"
+            "  bt ws ed <id>             Renombra un workspace (-n)\n"
             "\n"
             "filtros de bt bm:\n"
             "  -w, --workspace <nombre>  Filtra por workspace\n"
@@ -107,6 +114,15 @@ def crear_parser():
     )
     parser_ws_op.add_argument("id", type=int, help="Id del workspace")
 
+    parser_ws_ed = ws_acciones.add_parser(
+        "ed", help="Renombra un workspace"
+    )
+    parser_ws_ed.add_argument("id", type=int, help="Id del workspace")
+    parser_ws_ed.add_argument(
+        "-n", "--name", required=True, type=_nombre_ws,
+        help="Nuevo nombre",
+    )
+
     # --- Versión ---
     recursos.add_parser("v", help="Muestra la versión y los créditos")
 
@@ -155,6 +171,8 @@ def ejecutar(args, servicio):
             print(servicio.eliminar_workspace(args.id))
         elif accion == "op":
             print(servicio.abrir_workspace(args.id))
+        elif accion == "ed":
+            print(servicio.renombrar_workspace(args.id, args.name))
     elif args.recurso == "v":
         print(version.texto_version())
 

@@ -29,3 +29,9 @@ class BrowserError(BetherError):
     def __init__(self, url):
         self.url = url
         super().__init__(f"No se pudo abrir el navegador: {url}")
+
+
+class WorkspaceExists(BetherError):
+    def __init__(self, nombre):
+        self.nombre = nombre
+        super().__init__(f"Ya existe el workspace: {nombre}")

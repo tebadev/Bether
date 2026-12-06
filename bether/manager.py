@@ -162,3 +162,28 @@ class Manager:
         sustantivo = "marcador" if cantidad == 1 else "marcadores"
 
         return f"Abriendo {cantidad} {sustantivo} del workspace '{ws['name']}'."
+
+    def renombrar_workspace(self, id_ws, nombre):
+        ws = self.almacen.obtener_ws(id_ws)
+
+        if ws is None:
+            raise errors.WorkspaceNotFound(id_ws)
+
+        if ws["name"] == WORKSPACE_DEFAULT:
+            raise errors.WorkspaceProtected(ws["name"])
+
+        otro = self.almacen.obtener_ws_por_nombre(nombre)
+        if otro is not None and otro["id"] != id_ws:
+            raise errors.WorkspaceExists(nombre)
+
+        if nombre == ws["name"]:
+            mensaje = f'Workspace "{id_ws}" sin cambios.'
+            self.registro.registrar(mensaje)
+            return mensaje
+
+        if not self.almacen.renombrar_ws(id_ws, nombre):
+            raise errors.WorkspaceNotFound(id_ws)
+
+        mensaje = f'Workspace "{id_ws}" renombrado a "{nombre}".'
+        self.registro.registrar(mensaje)
+        return mensaje
