@@ -1,49 +1,73 @@
-# Bether
+<h1 align="center">Bether</h1>
 
-```text
-  ____   _____  _____  _   _  _____  ____
- | __ ) | ____||_   _|| | | || ____||  _ \
- |  _ \ |  _|    | |  | |_| ||  _|  | |_) |
- | |_) || |___    | |  |  _  || |___ |  _ <
- |____/ |_____|  |_|  |_| |_||_____||_| \_\
+<p align="center">
+  <b>Tus marcadores, en la terminal.</b><br>
+  Guarda enlaces con nombre, etiquetas y workspaces, y encuéntralos con filtros combinables.<br>
+  Todo vive en un archivo SQLite local: sin cuentas, sin nube y sin abrir el navegador.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white" alt="Python 3">
+  <img src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/License-GPLv3-blue" alt="GPLv3">
+  <img src="https://img.shields.io/badge/Version-2.3.0-blue" alt="Versión 2.3.0">
+</p>
+
+<p align="center">
+  <a href="#demo">Demo</a> •
+  <a href="#instalación">Instalación</a> •
+  <a href="#uso-rápido">Uso rápido</a> •
+  <a href="#referencia-de-comandos">Comandos</a> •
+  <a href="#cómo-está-hecho">Diseño</a> •
+  <a href="#roadmap">Roadmap</a>
+</p>
+
+## Demo
+
+**[Descargar la demo](demo/demo.mp4)** (mp4, 4 MB, 2:31) — recorre todos los comandos,
+del alta de un marcador al renombrado de un workspace.
+
+> GitHub no reproduce vídeos dentro del README: descarga el archivo y ábrelo con tu
+> reproductor.
+
+Y así se ve por dentro:
+
+```console
+$ bt bm
+  id  name            url                            tags         time                 workspace
+----  --------------  -----------------------------  -----------  -------------------  -----------
+   1  Docs de Python  https://docs.python.org        python,docs  2026-12-06 08:17:04  Estudio
+   2  GitHub          https://github.com             dev          2026-12-06 08:17:05  Trabajo
+   3  Hacker News     https://news.ycombinator.com   noticias     2026-12-06 08:17:06  All
+   4  MDN             https://developer.mozilla.org  web,docs     2026-12-06 08:17:07  Estudio
 ```
 
-**Tus marcadores, en la terminal.** Guarda enlaces con nombre, etiquetas y
-workspaces, y encuéntralos con filtros combinables. Todo vive en un archivo
-SQLite local: sin cuentas, sin nube y sin navegador.
+## ¿Por qué otro gestor de marcadores?
 
-![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
-![License](https://img.shields.io/badge/License-GPLv3-blue)
-![Version](https://img.shields.io/badge/Version-2.3.0-blue)
+Porque los marcadores del navegador están encerrados: viven en un perfil, no se
+pueden consultar desde un script y se pierden al cambiar de equipo o de
+navegador.
 
-## ¿Por qué Bether?
+Bether los guarda en **un solo archivo SQLite** que puedes copiar, inspeccionar
+o respaldar con `cp`. La interfaz es un comando: `bt`. Sin servidor, sin cuenta
+y sin sincronización que mantener.
 
-- **Rápido.** Un comando y el enlace queda guardado.
-- **Local.** Tus datos viven en `~/.bether/`; nada sale de tu máquina.
-- **Simple.** Python y SQLite, sin servidores ni dependencias pesadas.
-- **Organizado.** Workspaces y etiquetas para separar contextos.
-- **Sin duplicados forzados.** La misma URL puede vivir en varios workspaces.
+| | Bether | Marcadores del navegador |
+|---|---|---|
+| Se consulta desde la terminal | ✅ | ❌ |
+| Filtros combinables (workspace + tag + nombre + fecha) | ✅ | parcial |
+| Se respalda con un `cp` | ✅ | según el perfil |
+| Se puede usar en scripts | ✅ | ❌ |
+| Interfaz gráfica | ❌ | ✅ |
 
-## Características
-
-- Agregar marcadores con **nombre**, **etiquetas** y **workspace**.
-- Filtrar por workspace, etiqueta, nombre, URL o fecha, y combinar filtros.
-- Validación de URLs al guardar.
-- Nombres automáticos legibles a partir de la URL.
-- Abrir un marcador o todos los de un workspace en el navegador.
-- Editar un marcador sin borrarlo: enlace, nombre, etiquetas o workspace.
-- Workspaces con conteo de marcadores y borrado en cascada.
-- Renombrar workspaces sin mover sus marcadores.
-- Registro de operaciones en un log con fecha y hora.
-- Errores por `stderr` y códigos de salida compatibles con Unix.
-- Datos locales en `~/.bether/`, independientes del directorio actual.
-- Se puede usar como `bt` desde cualquier carpeta.
-- La misma URL puede guardarse en distintos workspaces.
+> **Alcance:** es una herramienta personal, para un solo equipo y una sola
+> persona. No hay extensión de navegador, sincronización entre dispositivos ni
+> empaquetado en PyPI.
 
 ## Instalación
 
-Requiere Python 3 y Git.
+Requiere Python 3 y Git. No hay dependencias del sistema más allá de las de
+`requirements.txt`.
 
 ### 1. Clona y prepara el entorno
 
@@ -55,9 +79,9 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Crea el comando global `bt` (opcional)
+### 2. Crea el comando global `bt`
 
-Para no escribir `python3 main.py` ni activar el venv cada vez:
+Para no escribir `python3 main.py` ni activar el entorno cada vez:
 
 ```bash
 mkdir -p ~/.local/bin
@@ -80,18 +104,62 @@ source ~/.bashrc
 > Ajusta `$HOME/Bether` si clonaste el proyecto en otra ruta.
 
 Si prefieres no instalarlo, usa `venv/bin/python main.py` desde la carpeta del
-proyecto. Todos los ejemplos siguientes funcionan igual con `bt` o con
-`venv/bin/python main.py`.
+proyecto. Todos los ejemplos siguientes funcionan igual con `bt`.
 
-## Inicio rápido
+### Completación de bash (opcional)
+
+Copia el archivo de completación y vuelve a abrir la terminal:
 
 ```bash
-bt bm ad https://python.org -n "Python" -t "python,docs" -w Estudio
+mkdir -p ~/.local/share/bash-completion/completions
+cp completions/bt ~/.local/share/bash-completion/completions/bt
+```
+
+Con eso `bt <TAB>` completa recursos, acciones y nombres de workspaces.
+
+## Uso rápido
+
+```bash
+# Guardar un enlace con nombre, etiquetas y workspace
+bt bm ad https://docs.python.org -n "Docs de Python" -t "python,docs" -w Estudio
+
+# Ver lo que hay en ese workspace
 bt bm -w Estudio
+
+# Ver los workspaces y cuántos marcadores tiene cada uno
 bt ws
 ```
 
-## Cómo se leen los comandos
+```console
+$ bt ws
+  id  name       bookmarks
+----  -------  -----------
+   1  Estudio            2
+   2  Trabajo            1
+   3  All                1
+```
+
+Si omites el nombre, Bether lo genera a partir de la URL
+(`https://docs.python.org` → `docs.python.org`).
+
+## Referencia de comandos
+
+### Chuleta
+
+| Comando | Qué hace |
+|---|---|
+| `bt bm` | Lista y filtra marcadores |
+| `bt bm ad <url>` | Agrega un marcador |
+| `bt bm rm <id>` | Elimina un marcador |
+| `bt bm op <id>` | Abre un marcador en el navegador |
+| `bt bm ed <id>` | Edita un marcador |
+| `bt ws` | Lista los workspaces |
+| `bt ws rm <id>` | Elimina un workspace y sus marcadores |
+| `bt ws op <id>` | Abre todos sus marcadores |
+| `bt ws ed <id> -n <nombre>` | Renombra un workspace |
+| `bt v` | Muestra versión y créditos |
+
+### Cómo se leen los comandos
 
 Bether usa una gramática de **recurso + acción**:
 
@@ -105,46 +173,38 @@ bt <recurso> [<acción>] [opciones]
 | `ws` | Workspaces |
 | `v` | Versión del programa |
 
-Si omites la acción, Bether **lista**:
-
-```bash
-bt bm     # lista todos los marcadores
-bt ws     # lista todos los workspaces
-```
-
-Las acciones disponibles son:
-
 | Acción | Significado |
 |---|---|
-| `ad` | agregar |
+| `ad` | agregar (solo `bm`) |
 | `rm` | eliminar |
 | `op` | abrir en el navegador |
 | `ed` | editar |
 
-Así, `bt bm ad https://python.org` se lee como
-**Bether → marcadores → agregar → python.org**.
+Si omites la acción, Bether **lista**. Así, `bt bm ad https://python.org` se lee
+como **Bether → marcadores → agregar → python.org**.
 
 > **¿Por qué `bm` y `ws` en vez de un solo `rm`?** Porque los ids de marcadores
-> y de workspaces son independientes y pueden coincidir. `bt bm rm 1` y
-> `bt ws rm 1` eliminan cosas distintas sin ambigüedad.
+> y de workspaces son independientes y pueden coincidir: `bt bm rm 1` y
+> `bt ws rm 1` borran cosas distintas sin ambigüedad.
 
-## Referencia de comandos
+Los flags van **después** de la acción. `bt bm ad https://x -w Estudio`
+funciona; `bt bm -w Estudio ad https://x` pierde el workspace.
+
+> `bt -h` muestra esta misma estructura en la terminal, sin abrir el README.
 
 ### Marcadores
 
-#### Listar
+#### Listar y filtrar
 
 ```bash
 bt bm                        # todos
 bt bm -w Estudio             # por workspace
 bt bm -t python              # por etiqueta
-bt bm -n Python              # por nombre
+bt bm -n Docs                # por nombre
 bt bm -u python.org          # por URL
-bt bm -d 2026-11-29          # por fecha
-bt bm -w Estudio -t python   # filtros combinados
+bt bm -d 2026-12             # por fecha
+bt bm -w Estudio -t docs     # filtros combinados
 ```
-
-Todos los filtros son búsquedas parciales y se pueden combinar.
 
 | Opción | Descripción |
 |---|---|
@@ -152,14 +212,13 @@ Todos los filtros son búsquedas parciales y se pueden combinar.
 | `-t`, `--tags` | Filtra por etiqueta |
 | `-n`, `--name` | Filtra por nombre |
 | `-u`, `--url` | Filtra por URL |
-| `-d`, `--date` | Filtra por fecha (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`…) |
+| `-d`, `--date` | Filtra por fecha (`2026`, `2026-12`, `2026-12-06`…) |
 
-Ejemplo de salida:
+Todos los filtros son búsquedas parciales y se pueden combinar. Sin resultados:
 
-```text
-  id  name    url                 tags         time                 workspace
-----  ------  ------------------  -----------  -------------------  -----------
-   1  Python  https://python.org  python,docs  2026-11-29 22:00:00  Estudio
+```console
+$ bt bm -w NoExiste
+No hay marcadores.
 ```
 
 #### Agregar
@@ -171,13 +230,18 @@ bt bm ad https://python.org -n "Python oficial" -t "python,docs" -w Estudio
 
 | Opción | Descripción | Por defecto |
 |---|---|---|
-| `-n`, `--name` | Nombre del marcador | La URL |
+| `-n`, `--name` | Nombre del marcador | generado desde la URL |
 | `-t`, `--tags` | Etiquetas separadas por coma | vacío |
 | `-w`, `--workspace` | Workspace donde se guarda | `All` |
 
-> Los flags van **después** de la acción:
-> `bt bm ad https://x -w Estudio` funciona;
-> `bt bm -w Estudio ad https://x` pierde el workspace.
+El workspace se crea si no existe. La URL se valida antes de escribir:
+
+```console
+$ bt bm ad no-es-una-url
+Error: 'no-es-una-url' no es una URL.
+$ echo $?
+1
+```
 
 #### Eliminar
 
@@ -185,7 +249,12 @@ bt bm ad https://python.org -n "Python oficial" -t "python,docs" -w Estudio
 bt bm rm 1
 ```
 
-Elimina el marcador con ese id. Si no existe, muestra un mensaje de error.
+```console
+$ bt bm rm 99
+No existe el marcador "99".
+$ echo $?
+1
+```
 
 #### Abrir en el navegador
 
@@ -193,8 +262,8 @@ Elimina el marcador con ese id. Si no existe, muestra un mensaje de error.
 bt bm op 1
 ```
 
-Abre la URL del marcador con el navegador por defecto del sistema. Si el id no
-existe, muestra un mensaje de error.
+Abre la URL con el navegador por defecto del sistema. El comando no espera a que
+cierres la pestaña.
 
 #### Editar
 
@@ -214,15 +283,23 @@ bt bm ed 1 -n "Nuevo" -t "a,b" -w Datos -u https://x.com
 | `-w`, `--workspace` | Nuevo workspace (se crea si no existe) |
 
 El id y la fecha de creación no cambian. Si el valor nuevo es igual al actual,
-Bether responde `sin cambios` y no escribe en la base.
+Bether responde `sin cambios` y no escribe en la base:
+
+```console
+$ bt bm ed 1 -n "Docs de Python"
+Marcador "1" sin cambios.
+```
 
 > El nombre **no** se regenera solo al cambiar la URL: así no se pisa un nombre
 > que elegiste tú. Si quieres el nombre automático, pasa `-n ""`.
 
-Sin ninguna opción, `bt bm ed 1` no hace nada y devuelve el código de salida 2,
-porque el comando no indica qué cambiar.
+Sin ninguna opción, `bt bm ed 1` no hace nada y devuelve el código 2, porque el
+comando no indica qué cambiar.
 
 ### Workspaces
+
+Un workspace es un contexto: `Estudio`, `Trabajo`, `Lecturas`. `All` se crea
+automáticamente y es el valor por defecto al agregar.
 
 #### Listar
 
@@ -230,14 +307,14 @@ porque el comando no indica qué cambiar.
 bt ws
 ```
 
-```text
+```console
+$ bt ws
   id  name       bookmarks
 ----  -------  -----------
-   1  All                1
-   2  Estudio            1
+   1  Estudio            2
+   2  Trabajo            1
+   3  All                1
 ```
-
-El workspace `All` se crea automáticamente y es el valor por defecto al agregar.
 
 #### Eliminar
 
@@ -245,8 +322,8 @@ El workspace `All` se crea automáticamente y es el valor por defecto al agregar
 bt ws rm 2
 ```
 
-> ⚠️ Elimina el workspace **y todos sus marcadores** en cascada, sin confirmación.
-> Usa el id que muestra `bt ws`. El workspace `All` no se puede eliminar.
+> ⚠️ Elimina el workspace **y todos sus marcadores** en cascada, sin
+> confirmación. `All` no se puede eliminar.
 
 #### Abrir en el navegador
 
@@ -254,8 +331,8 @@ bt ws rm 2
 bt ws op 2
 ```
 
-Abre en pestañas todas las URLs del workspace indicado. Si el workspace no
-existe, muestra un mensaje de error; si está vacío, lo indica sin abrir nada.
+Abre en pestañas todas las URLs del workspace. Si está vacío, lo indica sin abrir
+nada.
 
 #### Renombrar
 
@@ -269,10 +346,8 @@ bt ws ed 2 -n Proyecto
 
 Renombra el workspace sin tocar sus marcadores: la relación es por id, así que
 siguen dentro. El nombre no puede quedar vacío ni repetirse, y `All` no se puede
-renombrar.
-
-El nombre distingue mayúsculas: `Estudio` y `estudio` son dos workspaces
-distintos, igual que en la base de datos.
+renombrar. Los nombres distinguen mayúsculas: `Estudio` y `estudio` son dos
+workspaces distintos.
 
 ### Versión
 
@@ -280,12 +355,20 @@ distintos, igual que en la base de datos.
 bt v
 ```
 
-Muestra el logo, la versión, los autores y el enlace del repositorio.
+Muestra la versión, los autores y el enlace del repositorio.
+
+```console
+$ bt v
+Bether 2.3.0
+Gestor de marcadores por línea de comandos.
+Desarrolladores: tebadev
+GitHub: https://github.com/tebadev/Bether
+```
 
 ## Salida y códigos de salida
 
-Bether sigue la convención de Unix: el resultado va por **stdout** y los
-errores por **stderr**.
+Bether sigue la convención de Unix: el resultado va por **stdout** y los errores
+por **stderr**.
 
 | Situación | Flujo | Código |
 |---|---|---:|
@@ -294,82 +377,77 @@ errores por **stderr**.
 | Error de dominio (id inexistente, URL inválida) | stderr | 1 |
 | Error de uso (opción o recurso inválido) | stderr | 2 |
 
-Eso permite separar el resultado de los errores:
+Eso permite separar resultado y errores:
 
 ```bash
-bt bm > marcadores.txt            # solo el resultado
-bt bm op 99 2> errores.txt        # solo el error
-bt bm > salida.txt 2> errores.txt # cada uno en su archivo
+bt bm > marcadores.txt             # solo el resultado
+bt bm op 99 2> errores.txt         # solo el error
+bt bm > salida.txt 2> errores.txt  # cada uno en su archivo
 ```
 
-Y comprobar el resultado desde un script:
+Y comprobarlo desde un script:
 
 ```bash
 bt bm op 99
 echo $?   # 1
 ```
 
-## Ejemplos
-
-Un flujo típico:
-
-```bash
-# Guardar tres enlaces en contextos distintos
-bt bm ad https://docs.python.org -n "Docs de Python" -t "python,docs" -w Estudio
-bt bm ad https://github.com -n "GitHub" -t "dev" -w Trabajo
-bt bm ad https://news.ycombinator.com -n "Hacker News" -t "noticias"
-
-# Ver todo lo de Estudio
-bt bm -w Estudio
-
-# Buscar por etiqueta y nombre a la vez
-bt bm -t python -n Docs
-
-# Ver workspaces y cuántos marcadores tiene cada uno
-bt ws
-
-# Borrar un marcador por id
-bt bm rm 2
-```
-
 ## Datos y respaldo
 
-Los datos viven en tu home, no en el repositorio:
+Todo vive en tu `$HOME`, nunca en el repositorio:
 
 ```text
 ~/.bether/
 ├── bookmarks.db   # base SQLite
-└── betherlog      # registro de operaciones
+└── betherlog      # registro de operaciones, una línea por evento
 ```
 
-La carpeta se crea automáticamente la primera vez. Para respaldar:
+La carpeta se crea sola la primera vez. Para respaldar:
 
 ```bash
-cp ~/.bether/bookmarks.db ~/.bether/bookmarks.backup.db
+cp ~/.bether/bookmarks.db ~/.bether/bookmarks.$(date +%F).db
 ```
 
-## Estructura
+Como es SQLite, también puedes consultarlo con cualquier herramienta:
+
+```bash
+sqlite3 ~/.bether/bookmarks.db "select name, url from bookmarks"
+```
+
+## Cómo está hecho
+
+El proyecto está separado en capas para que cada cambio tenga un sitio claro:
 
 ```text
-main.py             # interfaz de línea de comandos y cableado
+main.py             # argparse, despacho de comandos y códigos de salida
 bether/
-├── config.py       # rutas de datos (~/.bether)
-├── errors.py       # excepciones del dominio
-├── logger.py       # registro de eventos con fecha
-├── manager.py      # reglas: validar, agregar, editar, eliminar, filtrar
-├── presenter.py    # tablas y mensajes de error
+├── manager.py      # reglas: validar, agregar, editar, filtrar
 ├── storage.py      # modelos Workspace/Bookmark y consultas SQLAlchemy
+├── presenter.py    # tablas y traducción de errores a texto
+├── errors.py       # excepciones del dominio
+├── logger.py       # registro de operaciones con fecha
+├── config.py       # rutas de datos (~/.bether)
 └── version.py      # nombre, versión, autores y logo
-requirements.txt    # dependencias fijadas
 ```
+
+| Decisión | Motivo |
+|---|---|
+| SQLite en vez de un JSON | consultas y filtros sin cargar todo en memoria |
+| SQLAlchemy en vez de SQL a mano | modelos explícitos y relaciones con cascada |
+| Códigos de salida Unix | se puede encadenar con `grep`, `wc` o un script |
+| Capas separadas | la CLI no sabe de SQL y el storage no sabe de imprimir |
+| Sin deduplicación | la misma URL puede pertenecer a varios contextos |
 
 ## Roadmap
 
 - [ ] Exportar e importar marcadores en JSON.
 - [ ] Crear workspaces vacíos (`bt ws ad`).
 - [ ] Empaquetado con `pyproject.toml` y entry point.
-- [ ] Instalador con `curl` + `.sh` e instalación de la completación bash.
+- [ ] Instalador con `curl` + `.sh`.
+
+Lo que queda fuera a propósito: interfaz gráfica, sincronización entre
+dispositivos y cualquier dependencia que no esté en `requirements.txt`.
 
 ## Licencia
 
-GPL-3.0. Ver el archivo [`LICENSE`](LICENSE).
+GPL-3.0. Ver [`LICENSE`](LICENSE).

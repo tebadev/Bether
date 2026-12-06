@@ -1,0 +1,68 @@
+# Completación de bash para Bether (comando bt)
+_bt_completions() {
+    local cur prev recurso accion
+    cur="${COMP_WORDS[COMP_CWORD]}"
+    prev="${COMP_WORDS[COMP_CWORD-1]}"
+    COMPREPLY=()
+
+    # bt <TAB>
+    if (( COMP_CWORD == 1 )); then
+        COMPREPLY=( $(compgen -W "bm ws v -h --help" -- "$cur") )
+        return 0
+    fi
+
+    recurso="${COMP_WORDS[1]}"
+    accion="${COMP_WORDS[2]}"
+
+    # Valores de -w / --workspace: nombres de workspaces
+    if [[ "$prev" == "-w" || "$prev" == "--workspace" ]]; then
+        COMPREPLY=( $(compgen -W "$(bt ws 2>/dev/null | awk 'NR > 2 { print $2 }')" -- "$cur") )
+        return 0
+    fi
+
+    # bt <recurso> <TAB>
+    if (( COMP_CWORD == 2 )); then
+        case "$recurso" in
+            bm)
+                COMPREPLY=( $(compgen -W "ad rm op ed -w --workspace -t --tags -n --name -u --url -d --date -h --help" -- "$cur") )
+                ;;
+            ws)
+                COMPREPLY=( $(compgen -W "rm op ed -h --help" -- "$cur") )
+                ;;
+            v)
+                COMPREPLY=( $(compgen -W "-h --help" -- "$cur") )
+                ;;
+        esac
+        return 0
+    fi
+
+    # Flags según recurso y acción
+    if [[ "$cur" == -* ]]; then
+        case "$recurso:$accion" in
+            bm:ad)
+                COMPREPLY=( $(compgen -W "-w --workspace -t --tags -n --name -h --help" -- "$cur") )
+                ;;
+            bm:rm|bm:op)
+                COMPREPLY=( $(compgen -W "-h --help" -- "$cur") )
+                ;;
+            bm:ed)
+                COMPREPLY=( $(compgen -W "-u --url -n --name -t --tags -w --workspace -h --help" -- "$cur") )
+                ;;
+            bm:*)
+                COMPREPLY=( $(compgen -W "-w --workspace -t --tags -n --name -u --url -d --date -h --help" -- "$cur") )
+                ;;
+            ws:rm|ws:op)
+                COMPREPLY=( $(compgen -W "-h --help" -- "$cur") )
+                ;;
+            ws:ed)
+                COMPREPLY=( $(compgen -W "-n --name -h --help" -- "$cur") )
+                ;;
+            *)
+                COMPREPLY=( $(compgen -W "-h --help" -- "$cur") )
+                ;;
+        esac
+    fi
+    return 0
+}
+
+complete -F _bt_completions bt

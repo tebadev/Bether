@@ -227,3 +227,6 @@ bookmarks.db-journal
 bookmarks.db-wal
 bookmarks.db-shm
 *.db*
+
+# Instrucciones para agentes: viven fuera del repositorio
+AGENTS.md
