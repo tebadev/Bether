@@ -5,18 +5,18 @@ _bt_completions() {
     prev="${COMP_WORDS[COMP_CWORD-1]}"
     COMPREPLY=()
 
-    # bt <TAB>
-    if (( COMP_CWORD == 1 )); then
-        COMPREPLY=( $(compgen -W "bm ws v -h --help" -- "$cur") )
-        return 0
-    fi
-
     recurso="${COMP_WORDS[1]}"
     accion="${COMP_WORDS[2]}"
 
     # Valores de -w / --workspace: nombres de workspaces
     if [[ "$prev" == "-w" || "$prev" == "--workspace" ]]; then
-        COMPREPLY=( $(compgen -W "$(bt ws 2>/dev/null | awk 'NR > 2 { print $2 }')" -- "$cur") )
+        COMPREPLY=( $(compgen -W "$(_bt_workspaces)" -- "$cur") )
+        return 0
+    fi
+
+    # bt <TAB>
+    if (( COMP_CWORD == 1 )); then
+        COMPREPLY=( $(compgen -W "bm ws v -h --help" -- "$cur") )
         return 0
     fi
 
@@ -61,8 +61,33 @@ _bt_completions() {
                 COMPREPLY=( $(compgen -W "-h --help" -- "$cur") )
                 ;;
         esac
+        return 0
+    fi
+
+    # Ids de marcadores o de workspaces
+    if (( COMP_CWORD == 3 )); then
+        case "$recurso:$accion" in
+            bm:rm|bm:op|bm:ed)
+                COMPREPLY=( $(compgen -W "$(_bt_ids bm)" -- "$cur") )
+                ;;
+            ws:rm|ws:op|ws:ed)
+                COMPREPLY=( $(compgen -W "$(_bt_ids ws)" -- "$cur") )
+                ;;
+        esac
     fi
     return 0
+}
+
+_bt_workspaces() {
+    bt ws 2>/dev/null | awk 'NR > 2 { print $2 }'
+}
+
+_bt_ids() {
+    if [[ "$1" == "bm" ]]; then
+        bt bm 2>/dev/null | awk 'NR > 2 { print $1 }'
+    else
+        bt ws 2>/dev/null | awk 'NR > 2 { print $1 }'
+    fi
 }
 
 complete -F _bt_completions bt
